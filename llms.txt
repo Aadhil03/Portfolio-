@@ -1,0 +1,9 @@
+# Aadhil Hussain Portfolio
+
+Professional architecture and interior design portfolio of Aadhil Hussain.
+
+## Pages
+- [Home](index.html): Personal introduction, background, experience, design philosophy, and contact form.
+- [Residential Design Projects](residential.html): Showcase of high-end home interiors (Projects 1-10).
+- [Commercial Design Projects](commercial.html): Corporate offices and bistros (Projects 1-3).
+- [Exterior Design Projects](exterior.html): Exterior architectural elevations and landscaping (Projects 1-4).

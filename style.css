@@ -1,0 +1,3202 @@
+/* ==========================================================================
+   PORTFOLIO MAIN STYLE SHEET
+   Separated into sections. Each section contains:
+     1. Base styling rules (PC / Desktop)
+     2. Animations & keyframes specific to that section
+     3. Tablet media query overrides (max-width: 1024px)
+     4. Mobile media query overrides (max-width: 768px)
+   All selectors are extensively commented line-by-line.
+   ========================================================================== */
+
+/* ==========================================================================
+   SECTION 0: ROOT VARIABLES & GLOBAL DEFAULTS
+   ========================================================================== */
+
+/* Defining core color variables and transitions for use throughout the project */
+:root {
+    --cream: #F0EDE8;        /* Soft background body color */
+    --blue: #1800AD;         /* Bright brand signature blue */
+    --dark: #222222;         /* Deep gray for headings and solid structures */
+    --mid: #444444;          /* Mid-gray for readable paragraphs */
+    --light-gray: #888;      /* Light gray for decorators and indicators */
+    --white: #fff;           /* Plain white for badges, cards, and lightbox */
+}
+
+/* Base resets to clear browser defaults and enforce border-box sizing globally */
+* {
+    margin: 0;               /* Reset margins to zero */
+    padding: 0;              /* Reset paddings to zero */
+    box-sizing: border-box;  /* Calculate element size including padding and border */
+}
+
+/* Enforce smooth scroll behavior at the root HTML level */
+html {
+    scroll-behavior: smooth; /* Animate anchors transitions smoothly */
+}
+
+/* Global body styling */
+body {
+    font-family: 'DM Sans', sans-serif; /* Set default readable typeface */
+    background: var(--cream);           /* Load warm body background color */
+    color: var(--dark);                 /* Enforce dark text as default */
+    overflow-x: hidden;                 /* Prevent horizontal scroll clipping issues */
+}
+
+/* Typography resets: use modern sans-serif custom title fonts for all heading tags */
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Agrandir', 'DM Sans', sans-serif; /* Fallback to standard DM Sans if custom font is loading */
+}
+
+/* Prevent image dragging, saving, or context menus */
+img {
+    pointer-events: none;               /* Disable all direct mouse/touch interactions on raw images */
+    -webkit-touch-callout: none;        /* Disable iOS long-press save menu */
+    -webkit-user-select: none;          /* Disable text/image selection dragging */
+    user-select: none;
+}
+
+/* Standard default configuration for full-viewport sections */
+section {
+    min-height: 100vh;                  /* Make section fill at least the full window height */
+    width: 100%;                        /* Span the full width of the browser */
+    position: relative;                 /* Set relative positioning for absolute child coordinates */
+    display: flex;                      /* Enable flexbox layouts */
+    align-items: center;                /* Center items vertically */
+    overflow: hidden;                   /* Crop any overflowing visual elements */
+    scroll-margin-top: 60px;            /* Set padding offset for scroll anchor snap alignment */
+    padding-top: 80px;                  /* Clear fixed header navigation height */
+}
+
+/* Global section-title layout (PC / Desktop) */
+.section-title {
+    font-family: 'Agrandir', 'DM Sans', sans-serif;
+    font-size: clamp(50px, 8vw, 96px); /* Reduced slightly from clamp(60px, 12vw, 130px) so Work Experience fits cleanly */
+    font-weight: 500;                   /* Less bolder style as requested */
+    line-height: 1.0;                   /* Prevents character clipping on tall letters */
+    letter-spacing: -0.02em;
+    color: var(--dark);
+    margin-bottom: 40px;
+    text-transform: uppercase;
+    padding-top: 8px;                   /* Symmetrical headroom spacing */
+}
+
+
+/* ==========================================================================
+   SECTION 1: LOADING (PRELOADER SCREEN)
+   ========================================================================== */
+
+/* Fixed full-screen wrapper for the loader screen */
+#loader {
+    position: fixed;                    /* Absolute layout overlay */
+    inset: 0;                           /* Span top, bottom, left, right to zero */
+    z-index: 99999;                     /* Enforce highest depth level on screen */
+    pointer-events: all;                /* Intercept all mouse operations */
+    display: flex;                      /* Enable flexbox columns */
+    flex-direction: column;             /* Stack elements vertically */
+}
+
+/* Sliding half panels that split to reveal page */
+.loader-panel {
+    position: absolute;                 /* Absolute coords inside loader */
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 50%;                        /* Switch from vh to % for perfect mathematical split on mobile */
+    background-color: var(--blue);      /* Color panels brand blue */
+    overflow: hidden;                   /* Hide overflow elements */
+    transition: transform 1.8s cubic-bezier(0.76, 0, 0.24, 1); /* Custom premium ease-out panel slide transition */
+}
+
+/* Top half panel coordinates */
+.loader-panel-top {
+    top: 0;                             /* Pin to top of screen */
+}
+
+/* Bottom half panel coordinates */
+.loader-panel-bottom {
+    bottom: 0;                          /* Pin to bottom of screen */
+}
+
+/* Panel split animation states */
+.loader-panel-top.split-up {
+    transform: translateY(-100%);       /* Slide top panel completely out of view */
+}
+.loader-panel-bottom.split-down {
+    transform: translateY(100%);        /* Slide bottom panel completely out of view */
+}
+
+/* Wrapper to hold text container dead-center */
+.loader-content-wrap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 200%;                       /* 200% of parent 50% panel height spans exactly 100% viewport */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Anchor wrappers within respective panels */
+.loader-panel-top .loader-content-wrap {
+    top: 0;                             /* Bind to top */
+}
+.loader-panel-bottom .loader-content-wrap {
+    bottom: 0;                          /* Bind to bottom */
+}
+
+/* Hide loader if javascript is disabled in browser */
+body:not(.js-enabled) #loader {
+    display: none;                      /* Remove loader elements */
+}
+
+/* Text viewport container */
+.loader-text-container {
+    position: relative;
+    height: 150px;                      /* Restrict height to crop characters */
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;                   /* Enforce clipping mask for entry animations */
+    transform: translateY(5px);         /* Offset center shifted down by 5px so line crosses exactly in the center of the words */
+}
+
+/* Character spans inside word wrappers */
+.loader-word-wrapper {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;               /* Do not block mouse */
+}
+
+/* Hide fallback raw text elements */
+.loader-word {
+    display: none !important;           /* Enforce hide */
+}
+
+/* Individual letter character layout */
+.loader-char {
+    display: inline-block;              /* Enable transforms on inline elements */
+    position: relative;
+    color: var(--white);                /* Color letters white */
+    font-family: 'Agrandir', 'DM Sans', sans-serif;
+    font-size: clamp(2.2rem, 6.5vw, 4.8rem); /* Scale dynamically relative to viewport width */
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.015em;           /* Tight spacing for premium typography */
+    white-space: nowrap;
+    opacity: 0;                         /* Start hidden */
+    transform: translateY(-100%);       /* Start translated upwards */
+    transition: transform 0.25s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.25s ease;
+}
+
+/* Spacer character layouts */
+.loader-char.char-space {
+    width: 0.25em;                      /* Space character width */
+}
+
+/* Active visible state of character */
+.loader-char.active {
+    opacity: 1;                         /* Fade in */
+    transform: translateY(0);           /* Slide to normal position */
+}
+
+/* Exit slide state of character */
+.loader-char.exiting {
+    opacity: 0;                         /* Fade out */
+    transform: translateY(100%);        /* Slide out downward */
+}
+
+/* Entry slide state of character */
+.loader-char.entering {
+    opacity: 0;                         /* Fade out */
+    transform: translateY(-100%);       /* Slide out upward */
+}
+
+/* Center horizontal dividing split line */
+.loader-split-line {
+    position: absolute;
+    top: 50%;                           /* Center vertically */
+    left: 0;
+    width: 100%;
+    height: 10px;                       /* Thick line indicator */
+    background-color: var(--white);     /* Color line white */
+    z-index: 100000;                    /* Keep above panel layers */
+    transform: scaleX(0);               /* Start scaled out horizontally */
+    transform-origin: left center;      /* Draw from left to right */
+    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+}
+
+/* Draw line rule */
+.loader-split-line.active {
+    transform: scaleX(1);               /* Scale to full width */
+}
+
+/* Hide split line rule */
+.loader-split-line.hidden {
+    opacity: 0;                         /* Fade out when panels split */
+}
+
+/* Body lock modifier when loader runs */
+body.loading-active {
+    overflow: hidden;                   /* Disable scroll */
+}
+
+/* ── Loader Responsive Overrides (Tablets) ── */
+@media (max-width: 1024px) {
+    .loader-text-container {
+        height: 140px;                  /* Scale height parameter */
+        transform: translateY(5px);     /* Symmetrical centering */
+    }
+    .loader-char {
+        font-size: clamp(2.2rem, 7vw, 4.4rem); /* Scale down font size */
+    }
+    .loader-split-line {
+        height: 3px;                    /* Slightly thinner split line */
+    }
+}
+
+/* ── Loader Responsive Overrides (Mobiles) ── */
+@media (max-width: 768px) {
+    .loader-text-container {
+        height: 120px;                   /* Symmetrical vertical preloader height */
+        transform: translateY(5px) !important; /* Centering matches baseline centering on mobile */
+    }
+    .loader-char {
+        font-size: clamp(2.0rem, 6.5vw, 3.6rem); /* Sized large as requested */
+    }
+    .loader-split-line {
+        height: 3px;                    /* Clean split line thickness */
+    }
+}
+
+
+/* ==========================================================================
+   SECTION 1.5: COMMON SCROLL REVEAL TRANSITIONS
+   ========================================================================== */
+
+/* Base transition rules for scroll reveal triggers */
+.reveal,
+.reveal-fade-up {
+    opacity: 0;                         /* Start hidden */
+    transform: translateY(30px);       /* Offset downward */
+    transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.2s ease;
+}
+
+.reveal-fade-left {
+    opacity: 0;
+    transform: translateX(-40px);       /* Offset leftward */
+    transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.2s ease;
+}
+
+.reveal-fade-right {
+    opacity: 0;
+    transform: translateX(40px);        /* Offset rightward */
+    transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.2s ease;
+}
+
+.reveal-scale-in {
+    opacity: 0;
+    transform: scale(0.92);             /* Shrunk layout default scale */
+    transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.2s ease;
+}
+
+/* Reveal overrides when element is intersecting viewport (.active) */
+.reveal.active,
+.reveal-fade-up.active,
+.reveal-fade-left.active,
+.reveal-fade-right.active {
+    opacity: 1;                         /* Fade in */
+    transform: translate(0, 0);         /* Reset transforms position coordinates */
+}
+
+.reveal-scale-in.active {
+    opacity: 1;
+    transform: scale(1);                /* Return to normal scale dimensions */
+}
+
+/* Clip mask entry transitions - Negative margins inside clip path allow glyphs headroom */
+.reveal-mask-up {
+    clip-path: inset(0 0 100% 0);       /* Clip off bottom mask */
+    transform: translateY(40px);        /* Offset downwards */
+    transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1), clip-path 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-mask-up.active {
+    clip-path: inset(-20px -20px -20px -20px); /* Negative values provide safety margin for tall characters */
+    transform: translateY(0);           /* Reset position */
+}
+
+.reveal-mask-left {
+    clip-path: inset(0 100% 0 0);       /* Clip off right mask */
+    transform: translateX(-40px);       /* Offset left */
+    transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1), clip-path 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-mask-left.active {
+    clip-path: inset(-20px -20px -20px -20px); /* Negative bounds prevent letter cutting */
+    transform: translateX(0);
+}
+
+.reveal-mask-right {
+    clip-path: inset(0 0 0 100%);       /* Clip off left mask */
+    transform: translateX(40px);        /* Offset right */
+    transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1), clip-path 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-mask-right.active {
+    clip-path: inset(-20px -20px -20px -20px); /* Negative bounds prevent letter cutting */
+    transform: translateX(0);
+}
+
+/* Skip all animations on page back reload/internal snap clicks if visited session token is found */
+body.bypass-reveals .reveal,
+body.bypass-reveals .reveal-fade-up,
+body.bypass-reveals .reveal-fade-left,
+body.bypass-reveals .reveal-fade-right,
+body.bypass-reveals .reveal-scale-in,
+body.bypass-reveals .reveal-mask-up,
+body.bypass-reveals .reveal-mask-left,
+body.bypass-reveals .reveal-mask-right {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
+}
+
+
+/* ==========================================================================
+   SECTION 2: HEADER (NAVIGATION BAR)
+   ========================================================================== */
+
+/* Fixed navigation container */
+nav {
+    position: fixed;                    /* Bind to viewport top */
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;                       /* Enforce depth level below loader but above pages */
+    padding: 18px 80px;                 /* Layout paddings */
+    display: flex;                      /* Horizontal layout */
+    justify-content: space-between;     /* Spread logo and links to edges */
+    align-items: center;                /* Center items vertically */
+    background: rgba(240, 237, 232, 0.96); /* Warm body cream with high opacity */
+    backdrop-filter: blur(10px);        /* Apply blurred glass effect behind nav bar */
+    -webkit-backdrop-filter: blur(10px); /* Webkit safari support */
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08); /* Soft dark separation boundary line */
+}
+
+/* Brand name logo text link */
+nav .nav-logo {
+    font-family: 'Agrandir', 'DM Sans', sans-serif;
+    font-size: 15px;                    /* Sizing style */
+    font-weight: 600;
+    letter-spacing: 0.12em;             /* Spacious typography feel */
+    text-transform: uppercase;          /* Enforce capital letters */
+    color: var(--dark);                 /* Color brand logo dark */
+    text-decoration: none;              /* Clear links underline decoration */
+}
+
+/* Mobile hamburger button */
+.hamburger-btn {
+    display: none;                      /* Hidden on desktop */
+    flex-direction: column;             /* Stack bars vertically */
+    justify-content: space-between;     /* Spread bars evenly */
+    width: 28px;                        /* Button width */
+    height: 18px;                       /* Button height */
+    background: transparent;            /* Clear button outline */
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    z-index: 1001;                      /* Float above drawer menu content */
+}
+
+/* Hamburger bars base */
+.hamburger-bar {
+    width: 100%;
+    height: 2.5px;
+    background-color: var(--dark);      /* Dark bars in static state */
+    transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease;
+}
+
+/* Unordered links list wrapper */
+nav ul {
+    display: flex;                      /* Inline layout list */
+    gap: 36px;                          /* Set spacing gap between links */
+    list-style: none;                   /* Clear lists bullet dots */
+}
+
+/* Link tags inside menu list */
+nav ul a {
+    font-size: 13px;
+    font-family: 'Agrandir', 'DM Sans', sans-serif;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--dark);
+    text-decoration: none;
+    position: relative;                 /* Relative coordinates for line pseudo element */
+    opacity: 0.6;                       /* Transparent look in static state */
+    transition: opacity 0.2s;           /* Transition opacity values smoothly */
+}
+
+/* Hover opacity change */
+nav ul a:hover {
+    opacity: 1;                         /* Solid state when hovered */
+}
+
+/* Expanding hover underline pseudo element */
+nav ul a::after {
+    content: "";                        /* Empty block element */
+    position: absolute;
+    left: 0;
+    bottom: -4px;                       /* Place 4px below text line */
+    width: 0;                           /* Start with zero width */
+    height: 2px;                        /* 2px thickness */
+    background: var(--blue);            /* Underline colored brand blue */
+    transition: width 0.3s ease;        /* Slide expand line width */
+}
+
+/* Trigger line expand on hover */
+nav ul a:hover::after {
+    width: 100%;                        /* Expand width to full size */
+}
+
+/* ── Header Responsive Overrides (Tablets) ── */
+@media (max-width: 1024px) {
+    nav {
+        padding: 15px 40px;             /* Scale down side padding */
+    }
+    nav ul {
+        gap: 24px;                      /* Reduce spacing gap between links */
+    }
+}
+
+/* ── Header Responsive Overrides (Mobiles) ── */
+@media (max-width: 768px) {
+    nav {
+        padding: 14px 24px;             /* Scale down padding for compact screens */
+    }
+    .hamburger-btn {
+        display: flex;                  /* Show hamburger menu toggle button */
+    }
+    
+    /* When drawer menu is open, change bars color to white and transform into X */
+    nav.menu-open .hamburger-bar {
+        background-color: var(--white); /* White bars when open */
+    }
+    nav.menu-open .hamburger-bar:nth-child(1) {
+        transform: translateY(8px) rotate(45deg);
+    }
+    nav.menu-open .hamburger-bar:nth-child(2) {
+        opacity: 0;
+    }
+    nav.menu-open .hamburger-bar:nth-child(3) {
+        transform: translateY(-8px) rotate(-45deg);
+    }
+    
+    /* Sliding Nav Drawer with Frosted Glassmorphism */
+    nav ul {
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: 70vw;                    /* Covers exactly 70% of screen width */
+        height: 100vh;
+        background: rgba(24, 0, 173, 0.95); /* Frosted premium blue background */
+        backdrop-filter: blur(15px);     /* Glassmorphic blur */
+        -webkit-backdrop-filter: blur(15px); /* Safari support */
+        display: flex !important;       /* Override display: none */
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 80px 40px;
+        gap: 36px;
+        transform: translateX(100%);    /* Hidden offscreen right */
+        transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        z-index: 1000;
+        box-shadow: -10px 0 30px rgba(0, 0, 0, 0.15); /* Slide depth shadow */
+    }
+    
+    nav.menu-open ul {
+        transform: translateX(0);       /* Slide drawer in */
+    }
+    
+    nav ul li {
+        width: 100%;
+    }
+    
+    nav ul a {
+        color: var(--white) !important; /* White links */
+        opacity: 0.85;
+        font-size: 18px;                /* Large readable links */
+        letter-spacing: 0.12em;
+        display: block;
+        width: 100%;
+    }
+    
+    nav ul a::after {
+        background: var(--white);       /* White underline */
+    }
+}
+
+
+/* ==========================================================================
+   SECTION 3: HERO (COVER PAGE)
+   ========================================================================== */
+
+/* Home section container layout */
+#home {
+    display: flex;
+    align-items: center;
+    padding: 60px 80px;                 /* Layout padding */
+    justify-content: space-between;     /* Push text and SVG floor plan apart */
+    gap: 40px;
+    position: relative;
+    min-height: 100vh;
+}
+
+/* Decorative brand blue vertical block on left edge */
+.cover-blue-bar {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);        /* Offset center alignment */
+    width: 42px;                        /* Visual thickness block */
+    height: 260px;                      /* Visual height block */
+    background: var(--blue);            /* Colored signature brand blue */
+    z-index: 0;                         /* Layer below page texts */
+}
+
+/* Content wrapper holding hero details */
+#home .home-text {
+    flex: 1;                            /* Take up remaining columns */
+    margin-left: 40px;                  /* Clear left side space */
+    margin-top: 30px;                   /* Vertical offset alignment */
+}
+
+/* Small header displaying designer name */
+.cover-name {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 25px;
+    font-weight: 400;
+    color: var(--mid);                  /* Color name mid-gray */
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;                /* Center items vertically */
+    gap: 20px;                          /* Gap before line decor */
+    padding-left: 70px;
+    margin-bottom: 44px;
+}
+
+/* Horizontal line decoration extending from author name */
+.cover-name::after {
+    content: '';
+    display: block;
+    width: 350px;                       /* Decorative line width */
+    height: 2.5px;
+    background: var(--dark);            /* Color line dark */
+}
+
+/* Large uppercase primary portfolio cover title */
+.cover-title {
+    font-family: 'Agrandir', 'DM Sans', sans-serif;
+    font-weight: 400;                   /* PC portfolio design title is Regular weight */
+    line-height: 1.0;                   /* Increased to 1.0 to prevent top letter cutting on characters like S, G */
+    letter-spacing: -0.02em;
+    color: var(--dark);
+    position: relative;
+    z-index: 1;                         /* Layer above decorative elements */
+    padding-left: 60px;
+    font-size: clamp(76px, 10vw, 128px); /* Scale title dynamically */
+    padding-top: 8px;                   /* Symmetrical vertical headroom spacing */
+}
+
+/* Wrapper containing badge and decor dot grids */
+#home .home-badge-container {
+    display: flex;
+    align-items: center;
+    gap: 80px;                          /* Large gap spacing */
+    margin-top: 40px;
+}
+
+/* Layout for visual badge */
+.cover-badge {
+    display: inline-flex;               /* Inline flex to contain arrow block */
+    align-items: stretch;               /* Stretch arrow container to match height */
+    position: relative;
+    z-index: 1;
+    padding-left: 60px;
+    margin-top: 0;                      /* Remove offset margins */
+}
+
+/* Text panel inside designer label badge */
+.cover-badge-text {
+    background: var(--blue);            /* Colored brand blue */
+    color: var(--white);                /* Color text white */
+    font-family: 'Agrandir', 'DM Sans', sans-serif;
+    font-size: 18px;
+    letter-spacing: 0.06em;
+    padding: 18px 60px;                 /* Visual block size padding */
+    display: flex;
+    align-items: center;
+}
+
+/* Arrow indicator square block next to badge label */
+.cover-badge-arrow {
+    background: var(--blue);
+    border-left: 1px solid rgba(255, 255, 255, 0.15); /* Soft divider border */
+    width: 68px;                        /* Equal width/height aspect ratio */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;                     /* Do not squeeze block size */
+}
+
+/* Decorative dot grid coordinates */
+#home .home-dot-grid {
+    margin-top: 20px;
+    margin-left: 290px;
+}
+
+/* Full-scale container holding floor plan SVG blueprint illustration */
+.cover-right {
+    width: 520px;                       /* Fixed width boundary */
+    height: 580px;                      /* Fixed height boundary */
+    flex-shrink: 0;                     /* Do not shrink illustration dimensions */
+    opacity: 0.88;                      /* Blend illustration subtly into body background */
+    position: absolute;                 /* Float absolute on page */
+    right: -80px;                       /* Crop off right edge */
+    top: 96px;                          /* Offset top nav height */
+}
+
+/* --- Hero Scroll Entrance Keyframes --- */
+
+/* Stagger letter animations */
+.title-letter {
+    opacity: 0;
+    transform: translateX(-20px);
+    display: inline-block;
+    animation: letterAppear 0.6s forwards;
+}
+@keyframes letterAppear {
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* ── Hero Responsive Overrides (Tablets) ── */
+@media (max-width: 1024px) {
+    #home {
+        padding: 60px 40px;             /* Scale down paddings */
+        gap: 20px;
+    }
+    #home .home-text {
+        margin-left: 20px;              /* Reduce side space margin */
+    }
+    .cover-title {
+        font-size: clamp(55px, 8vw, 90px); /* Scale down title size */
+        padding-left: 20px;             /* Squeeze indentation */
+    }
+    .cover-name {
+        padding-left: 30px;             /* Squeeze indentation */
+        font-size: 20px;
+    }
+    .cover-name::after {
+        width: 180px;                   /* Shorten line decor width */
+    }
+    .cover-badge {
+        padding-left: 20px;
+    }
+    .cover-badge-text {
+        font-size: 15px;                /* Sizing style override */
+        padding: 14px 40px;             /* Compact padding values */
+    }
+    .cover-badge-arrow {
+        width: 54px;                    /* Smaller arrow block width */
+    }
+    .cover-right {
+        width: 320px;                   /* Shrink illustration blueprint width */
+        height: 380px;                  /* Shrink blueprint height */
+        right: 0px;                     /* Adjust position */
+        top: 120px;
+    }
+    #home .home-badge-container {
+        gap: 40px;                      /* Reduce flex gaps */
+    }
+    #home .home-dot-grid {
+        margin-left: 120px;             /* Shift dots inward */
+    }
+}
+
+/* ── Hero Responsive Overrides (Mobiles) ── */
+@media (max-width: 768px) {
+    #home {
+        padding: 100px 24px 40px !important; /* Reduced bottom padding to remove large empty space */
+        flex-direction: column !important; /* Stack layouts vertically for mobile-first readability */
+        justify-content: center !important;
+        align-items: flex-start !important;
+        gap: 30px !important;
+        min-height: auto !important;    /* Clear 100vh constraints */
+    }
+    .cover-blue-bar {
+        display: block !important;      /* Keep vertical accent line */
+        width: 16px !important;         /* Increased width */
+        height: 75px !important;        /* Increased height a little */
+        left: 0;
+        top: 145px !important;          /* Moved down a little next to the title text */
+        transform: none;
+    }
+    #home .home-text {
+        margin-left: 24px !important;   /* Offset from left accent line */
+        margin-top: 0;
+        width: 100%;
+        position: relative;
+        z-index: 2;
+    }
+    .cover-name {
+        padding-left: 0;                /* Clear padding indentation */
+        margin-bottom: 24px;
+        font-size: 18px;
+        gap: 12px;
+    }
+    .cover-name::after {
+        width: 100px !important;        /* Reduced line length on mobile as requested */
+        height: 2px;
+    }
+    .cover-title {
+        padding-left: 0;                /* Clear padding indentation */
+        font-size: clamp(38px, 9vw, 56px); /* Large text */
+        line-height: 0.95;
+    }
+    #home .home-badge-container {
+        flex-direction: column;         /* Stack badge elements */
+        align-items: flex-start;
+        gap: 20px;
+        margin-top: 24px;
+    }
+    .cover-badge {
+        padding-left: 0;
+        width: 100%;
+        max-width: 280px;               /* Lengthy rectangle button */
+    }
+    .cover-badge-text {
+        font-size: 12px;
+        padding: 4px 12px !important;   /* Reduced vertical padding to fit text nicely */
+        white-space: nowrap;            /* Prevent text wrapping to maintain badge shape */
+        flex: 1;
+        justify-content: center;
+    }
+    .cover-badge-arrow {
+        width: 32px !important;         /* Reduced width to fit text and arrow tightly */
+        flex-shrink: 0;
+    }
+    .cover-badge-arrow svg {
+        width: 14px !important;         /* Squeezed SVG size */
+        height: 14px !important;
+    }
+    #home .home-dot-grid {
+        display: none !important;       /* Hide dots to declutter cover layout */
+    }
+    .cover-right {
+        display: none !important;       /* Removed the floor plan SVG from home section completely */
+    }
+}
+
+
+/* ==========================================================================
+   SECTION 4: ABOUT (BIOGRAPHY / DETAILS)
+   ========================================================================== */
+
+/* About section wrapper alignment */
+#about {
+    padding: 60px 80px;                 /* Container paddings */
+    gap: 80px;                          /* Spacing between photo box and bio text column */
+    align-items: flex-start;            /* Top-align content elements */
+    min-height: 100vh;
+}
+
+/* Sizing box wrapper wrapping photo */
+.about-photo-wrapper {
+    width: 500px;
+    flex-shrink: 0;                     /* Enforce dimension bounds */
+}
+
+/* Custom styled container holding bio portrait image */
+.about-photo-box {
+    width: 420px;                       /* Sizing block width */
+    height: 420px;                      /* Sizing block height */
+    background: #888;                   /* Fallback gray placeholder background */
+    margin-left: 80px;                  /* Clear left margin space */
+    margin-top: -20px;                  /* Visual negative offset spacing */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ddd;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0.08em;
+    overflow: hidden;                   /* Crop child image elements */
+    flex-shrink: 0;
+}
+
+/* Bio portrait image element inside box wrapper */
+.about-photo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;                  /* Scale cover image to match aspect ratio */
+    filter: grayscale(100%);            /* Premium black and white style filter */
+    display: block;
+}
+
+/* SVG decoration container inside about section */
+.about-decor {
+    margin-top: 26px;                   /* Gap below photo box */
+    margin-left: 428px;                 /* Visual alignment offset */
+}
+
+/* Bio description text column */
+.about-right {
+    flex: 1;                            /* Take up all remaining width column space */
+    padding-left: 120px;                /* Large padding separation indent */
+}
+
+/* Typography styles inside biography paragraphs */
+.about-text {
+    font-size: 20px;                    /* Comfortable typography reading scale */
+    line-height: 1.9;                   /* Spacious paragraph leading */
+    font-weight: 500;
+    color: var(--mid);                  /* Color text mid-gray */
+    max-width: 640px;                   /* Restrict line length for readability */
+}
+
+/* Margin offset between consecutive bio paragraphs */
+.about-text p+p {
+    margin-top: 18px;                   /* Separation margin */
+}
+
+/* Bold typography sections in bio */
+.about-text strong {
+    color: var(--dark);                 /* Color important keywords dark */
+}
+
+/* ── About Responsive Overrides (Tablets) ── */
+@media (max-width: 1024px) {
+    #about {
+        padding: 60px 40px;             /* Scale down paddings */
+        gap: 40px;                      /* Reduce column layout gap spacing */
+    }
+    .about-photo-wrapper {
+        width: 340px;                   /* Shrink width wrapper */
+    }
+    .about-photo-box {
+        width: 300px;                   /* Shrink portrait photo width */
+        height: 300px;                  /* Shrink portrait photo height */
+        margin-left: 40px;              /* Reduce left margin */
+    }
+    .about-decor {
+        margin-left: 180px;             /* Shift dots decorator inward */
+        margin-top: 20px;
+    }
+    .about-right {
+        padding-left: 60px;             /* Reduce separation padding indent */
+    }
+    .about-text {
+        font-size: 18px;                /* Scale down text size */
+        line-height: 1.8;
+    }
+}
+
+/* ── About Responsive Overrides (Mobiles) ── */
+@media (max-width: 768px) {
+    #about {
+        padding: 80px 24px !important;  /* Viewport paddings */
+        flex-direction: column !important; /* Stack image on top, bio text below */
+        gap: 30px !important;
+        align-items: center !important;
+        min-height: auto !important;    /* Clear 100vh constraints */
+    }
+    .about-photo-wrapper {
+        width: 100%;
+        display: flex;
+        justify-content: center;        /* Center portrait image */
+    }
+    .about-photo-box {
+        width: 180px;                   /* Large circular portrait box */
+        height: 180px;                  /* Large circular portrait box */
+        border-radius: 50% !important;  /* Make profile photo circular */
+        margin: 0 auto;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08); /* Premium depth shadow */
+    }
+    .about-photo-box img {
+        border-radius: 50%;
+    }
+    .about-decor {
+        display: none !important;       /* Hide dots grid to keep viewport clean */
+    }
+    #about .section-title {
+        font-family: 'Agrandir', 'DM Sans', sans-serif !important;
+        font-weight: 500 !important;    /* Less bold style title */
+        font-size: clamp(32px, 8vw, 44px) !important; /* Center and resize title */
+        margin-bottom: 20px;
+        text-align: center;
+        white-space: nowrap !important; /* Force title on a single line */
+    }
+    #about .section-title br {
+        display: none !important;       /* Hide <br> tag to stack in a single line */
+    }
+    .about-right {
+        padding-left: 0 !important;     /* Reset indentation padding */
+        width: 100%;
+        text-align: center;
+    }
+    .about-text {
+        font-size: 14px;                /* Modern, highly readable body sizing */
+        line-height: 1.7;               /* Spacious readable leading */
+        text-align: left;               /* Keep biography content left-aligned for reading comfort */
+        margin: 0 auto;
+    }
+    .about-text p+p {
+        margin-top: 12px;
+    }
+}
+
+
+/* ==========================================================================
+   SECTION 5: SKILLS (EDUCATION & SKILLSETS)
+   ========================================================================== */
+
+/* Main education section layout */
+#education {
+    flex-direction: column;             /* Stack heading and grid rows vertically */
+    align-items: flex-start;            /* Align components left */
+    padding: 50px 80px 80px !important; /* Reduced top padding to move titles and text a little up */
+    gap: 32px !important;               /* Reduced vertical gaps to move items up */
+    min-height: 100vh;
+}
+
+/* Decorative SVG grid container coordinates */
+.edu-decor {
+    position: absolute;
+    top: 90px;                          /* Pin position relative to top edge, remains unchanged */
+    right: 220px;                       /* Separation distance from right edge */
+}
+
+/* Title bar wrapper configurations */
+#education .section-title {
+    margin-bottom: 0;                   /* Reset layout margin */
+    padding-left: 120px;                /* Align title with layout grids */
+}
+
+/* Symmetrical grid layout separating degrees and skill lists */
+.edu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;     /* Two equal column layouts */
+    gap: 60px;                          /* Large row/column gap separation */
+    width: 100%;
+    padding-left: 120px;                /* Align content with title column */
+}
+
+/* Sizing style indicator bar for grid section labels */
+.edu-block-label {
+    font-family: 'Agrandir', 'DM Sans', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--dark);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+/* Vertical blue bar pseudo element next to skill/edu section titles */
+.edu-block-label::before {
+    content: '';
+    display: block;
+    width: 16px;                        /* Visual bar thickness */
+    height: 52px;                       /* Match text line height */
+    background: var(--blue);            /* Color bar signature blue */
+    flex-shrink: 0;                     /* Prevent squeezing */
+}
+
+/* Degree text display styling */
+.edu-degree {
+    font-style: italic;
+    font-size: 22px;
+    color: var(--mid);
+    margin-bottom: 20px;
+}
+
+/* Description text inside degree blocks */
+.edu-desc {
+    font-size: 20px;
+    line-height: 1.8;
+    color: var(--mid);
+    max-width: 540px;                   /* Restrict line length */
+}
+
+/* Bullet list containing skill details */
+.skills-list {
+    list-style: disc;                   /* Display list markers as solid circles */
+    padding-left: 28px;                 /* Indentation margin for bullet markers */
+    font-size: 20px;
+    line-height: 2.2;                   /* Spacious lines separation */
+    color: var(--mid);
+}
+
+/* Decorative visual bottom horizontal separator line */
+.edu-bottom-line {
+    position: absolute;
+    bottom: 50px;                       /* Offset bottom margin */
+    left: 80px;                         /* Margin boundaries */
+    right: 80px;
+    height: 1px;                        /* Thin separation line border */
+    background: var(--dark);            /* Color line dark */
+}
+
+/* ── Skills Responsive Overrides (Tablets) ── */
+@media (max-width: 1024px) {
+    #education {
+        padding: 50px 40px 60px !important; /* Scale down paddings, retaining top offset */
+        gap: 24px !important;
+    }
+    .edu-decor {
+        right: 80px;                    /* Shift decorator inward */
+        top: 60px;
+    }
+    #education .section-title {
+        padding-left: 60px;             /* Reduce title indentation */
+    }
+    .edu-grid {
+        padding-left: 60px;             /* Reduce grid indentation */
+        gap: 40px;                      /* Reduce column layout gaps */
+    }
+    .edu-block-label {
+        font-size: 18px;                /* Scale down text size */
+    }
+    .edu-block-label::before {
+        height: 44px;                   /* Scale down indicator bar height */
+        width: 12px;                    /* Scale down indicator width */
+    }
+    .edu-degree {
+        font-size: 18px;                /* Scale down degree text */
+    }
+    .edu-desc {
+        font-size: 16px;                /* Scale down description text */
+    }
+    .skills-list {
+        font-size: 16px;                /* Scale down list texts */
+        line-height: 2.0;
+    }
+}
+
+/* ── Skills Responsive Overrides (Mobiles) ── */
+@media (max-width: 768px) {
+    #education {
+        padding: 80px 24px !important;  /* Viewport paddings */
+        flex-direction: column !important; /* Stack education left and skills right vertically */
+        align-items: center !important;
+        gap: 30px !important;
+        min-height: auto !important;    /* Clear 100vh constraints */
+    }
+    #education .edu-decor {
+        display: none !important;       /* Removed the dot grid */
+    }
+    #education .section-title {
+        padding-left: 0;                /* Clear indentation */
+        font-size: clamp(32px, 8vw, 44px) !important; /* Center and resize title */
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    .edu-grid {
+        grid-template-columns: 1fr !important; /* Stack education left and skills right vertically */
+        padding-left: 0 !important;     /* Reset indentation padding */
+        gap: 40px !important;           /* Spacious block gaps */
+        width: 100%;
+    }
+    .edu-block-label {
+        font-size: 16px;
+        margin-bottom: 16px;
+        justify-content: flex-start;
+    }
+    .edu-block-label::before {
+        height: 32px;                   /* Scale down indicator bar */
+        width: 6px;
+    }
+    .edu-degree {
+        font-size: 14px;
+        margin-bottom: 12px;
+    }
+    .edu-desc {
+        font-size: 13px;
+        line-height: 1.6;
+    }
+    .skills-list {
+        list-style: none !important;    /* Clear default bullets */
+        padding-left: 0 !important;     /* Reset list padding */
+        display: flex;
+        flex-wrap: wrap;                /* Wrap list horizontally */
+        gap: 8px;                       /* Gap between tags */
+    }
+    .skills-list li {
+        display: inline-block;          /* Formatted skills as modern interactive pill tags */
+        background: rgba(24, 0, 173, 0.05); /* Soft blue backdrop */
+        border: 1px solid rgba(24, 0, 173, 0.1); /* Thin boundary border */
+        padding: 6px 14px;
+        border-radius: 20px;            /* Symmetrical rounded pill corners */
+        font-size: 12px;
+        color: var(--blue);             /* Color tag text blue */
+        font-weight: 500;
+        margin: 0 !important;           /* Reset default margin overlays */
+        transition: background 0.25s, color 0.25s;
+    }
+    .skills-list li:hover {
+        background: var(--blue);        /* Inverse colors on hover */
+        color: var(--white);
+    }
+    .edu-bottom-line {
+        left: 24px;
+        right: 24px;
+    }
+}
+
+
+/* ==========================================================================
+   SECTION 6: PROJECTS (WORK EXPERIENCE & FEATURED PROJECTS)
+   ========================================================================== */
+
+/* Main work experience section container */
+#experience {
+    padding: 0;
+    align-items: stretch;               /* Stretch child panels to matching full height */
+    padding-top: 0;
+    min-height: auto;                   /* Reset min height */
+}
+
+/* Left panel within work experience section */
+.exp-left {
+    flex: 0 0 60%;                      /* Allocate 60% of viewport width */
+    padding: 100px 60px 60px 80px;      /* Large container paddings */
+    display: flex;
+    flex-direction: column;             /* Stack items vertically */
+    justify-content: flex-start;        /* Align items to the top to preserve flow */
+    position: relative;
+    overflow: hidden;                   /* Prevent blueprints overflow */
+}
+
+/* Right dark blue display panel inside work experience */
+.exp-right {
+    flex: 0 0 40%;                      /* Allocate 40% of viewport width */
+    background: var(--blue);            /* Solid brand blue background */
+    padding: 80px 60px;                 /* Symmetrical padding values */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;            /* Center contents vertically */
+    align-items: center;                /* Center items horizontally */
+    text-align: center;                 /* Align all texts inside panel center */
+    gap: 70px;                          /* Large gap between list blocks */
+}
+
+/* Layout for visual floor plan illustration SVG inside experience */
+.exp-floor-plan {
+    position: relative;
+    margin-top: -100px;                 /* Pull up illustration */
+    left: 40px;                         /* Offset coordinates */
+    width: 165%;                        /* Scale display size larger than container */
+    aspect-ratio: 1440 / 810;           /* Set blueprint layout aspect ratio */
+    height: auto;
+    opacity: 0.95;
+    z-index: 0;
+    margin-bottom: 20px;
+    transform: scale(1.4);              /* Scale dimensions up */
+    transform-origin: top left;
+}
+
+/* Fit SVG vector contents */
+.exp-floor-plan svg {
+    width: 100%;
+    height: 100%;
+}
+
+/* Experience title layout */
+#experience .section-title {
+    margin-top: -270px;                 /* Position layout offset */
+    margin-bottom: 0;
+    margin-left: 80px;
+    /* Inherits size and weight from base .section-title selector to ensure thickness and scale matches other headers */
+    z-index: 1;                         /* Layer above floor plans blueprints */
+    position: relative;
+}
+
+/* Decorative dot grid inside experience section */
+.exp-decor {
+    margin-top: 40px;                   /* Gap spacing */
+    margin-bottom: -50px;
+    margin-left: 350px;
+    z-index: 1;                         /* Layer above blueprints */
+    position: relative;
+}
+
+/* Single work experience block inside right panel */
+.exp-item {
+    display: flex;
+    flex-direction: column;             /* Stack text details vertically */
+    align-items: center;                /* Center items horizontally */
+}
+
+/* Block header containing date and indicator dot */
+.exp-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+/* Small square indicator dot */
+.exp-dot {
+    width: 14px;
+    height: 14px;
+    background: #000;                   /* Solid black color dot */
+}
+
+/* Date duration label */
+.exp-date {
+    font-style: normal;
+    font-weight: 600;
+    color: var(--white);                /* Color text white */
+    font-size: 20px;
+}
+
+/* Job role title styling */
+.exp-role {
+    font-family: 'Agrandir', 'DM Sans', sans-serif;
+    font-size: 38px;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    color: var(--white);
+    text-transform: uppercase;
+    line-height: 1.1;
+}
+
+/* Company label */
+.exp-company {
+    font-size: 18px;
+    color: rgba(255, 255, 255, 0.75);   /* White color with opacity */
+    margin-top: 14px;
+    letter-spacing: 0.02em;
+}
+
+/* --- PROJECTS INTRO SECTION (BASE) --- */
+
+/* Main projects intro container */
+#projects-intro {
+    min-height: 55vh;                   /* Smaller vertical footprint */
+    padding: 80px;                      /* Container margins */
+    display: flex;                      /* Horizontal layout */
+    flex-direction: row;
+    gap: 60px;
+    align-items: center;                /* Center items vertically */
+}
+
+/* Decorative absolute blue box block */
+.proj-intro-blue-box {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 300px;
+    height: 60px;
+    background: var(--blue);            /* Solid brand blue */
+}
+
+/* Right column layout within projects intro */
+.proj-intro-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-end;              /* Push items to right edge */
+}
+
+/* Text wrapper box constraints */
+.proj-intro-text-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 550px;
+    width: 100%;
+}
+
+/* Title configuration */
+#projects-intro .section-title {
+    margin-bottom: 16px;
+    text-align: start;                  /* Align text left */
+}
+
+/* Solid visual divider line */
+.proj-intro-divider {
+    width: 100%;
+    height: 3px;
+    background: var(--dark);            /* Color line dark */
+    margin: 8px 0 24px;
+}
+
+/* Dot grid SVG layout settings */
+.proj-intro-dot-grid {
+    margin-top: 18px;
+    margin-left: 200px;
+    opacity: 0.65;
+}
+
+/* Generic project section settings */
+.project-section {
+    min-height: 100vh;
+    padding: 80px;
+    align-items: center;
+    gap: 60px;
+}
+
+/* Category project detail title label */
+.project-title {
+    font-family: 'Agrandir', 'DM Sans', sans-serif;
+    font-size: clamp(38px, 5vw, 66px);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    color: var(--dark);
+    text-transform: uppercase;
+    margin-bottom: 32px;
+}
+
+/* Details category tag labels */
+.project-meta-label {
+    font-family: 'Agrandir', 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--dark);
+}
+
+/* Divider inside detail meta rows */
+.project-meta-divider {
+    height: 1px;
+    background: var(--dark);
+    margin: 12px 0;
+}
+
+/* Meta fields value texts */
+.project-location,
+.project-completed {
+    font-size: 15px;
+    color: var(--mid);
+    margin-bottom: 4px;
+}
+
+/* Category project detail description paragraph */
+.project-desc {
+    font-size: 16px;
+    line-height: 1.72;
+    color: var(--mid);
+    margin-top: 20px;
+    max-width: 480px;
+}
+
+/* Fallback image gray placeholder box styling */
+.img-placeholder {
+    background: #b5b0aa;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+/* Repeated line pattern overlay across placeholders */
+.img-placeholder::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(45deg,
+            transparent,
+            transparent 28px,
+            rgba(255, 255, 255, 0.05) 28px,
+            rgba(255, 255, 255, 0.05) 56px);
+    pointer-events: none;
+}
+
+/* Image wrapper mask container */
+.project-image {
+    overflow: hidden;
+}
+
+/* Zoom scale transition on images inside spots */
+.project-image img {
+    transition: transform 0.6s ease;
+}
+.project-image:hover img {
+    transform: scale(1.1);              /* Scale up image size when hovered */
+}
+
+/* Wrapper containing portfolio projects blueprint illustration SVG (Reverted to fit perfectly) */
+.my-project-svg-wrap {
+    width: 600px;
+    height: 700px;
+    margin-bottom: -180px;              /* Pull up following sections */
+    flex-shrink: 0;
+    position: relative;
+}
+
+/* SVG transform origin alignment configurations */
+.my-project-svg-wrap svg {
+    width: 100%;
+    height: 100%;
+    transform: scale(2) translate(23%, -8%);
+    transform-origin: center center;
+}
+
+/* ── Projects Responsive Overrides (Tablets) ── */
+@media (max-width: 1024px) {
+    .exp-left {
+        padding: 60px 40px 40px;        /* Scale down paddings */
+    }
+    .exp-right {
+        padding: 60px 40px;             /* Scale down panel padding */
+        gap: 40px;                      /* Reduce item gap offsets */
+    }
+    #experience .section-title {
+        margin-top: -180px;             /* Adjust top offset coordinate */
+        margin-left: 40px;              /* Reduce left margin */
+    }
+    .exp-decor {
+        margin-left: 120px;             /* Shift dot decorator */
+        margin-top: 20px;
+    }
+    .exp-role {
+        font-size: 30px;                /* Scale down text size */
+    }
+    .exp-company {
+        font-size: 15px;
+    }
+    .exp-floor-plan {
+        width: 130%;                    /* Adjust blueprint scale width */
+        margin-top: -60px;
+        left: 20px;
+    }
+    #projects-intro {
+        padding: 60px 40px;             /* Scale down padding */
+        gap: 40px;
+    }
+    .proj-intro-blue-box {
+        width: 180px;                   /* Shorten blue decorator block */
+        height: 44px;
+    }
+    .proj-intro-text-wrap {
+        max-width: 420px;               /* Squeeze width */
+    }
+    .project-section {
+        padding: 40px;                  /* Scale down paddings */
+        gap: 40px;
+    }
+    .project-title {
+        font-size: clamp(30px, 4vw, 48px);
+    }
+    .project-desc {
+        font-size: 15px;
+    }
+    .my-project-svg-wrap {
+        width: 540px !important;        /* Retain large scale dimension on tablet screens to prevent shrinking */
+        height: 630px !important;
+        margin-bottom: -140px !important;
+    }
+}
+
+/* ── Projects Responsive Overrides (Mobiles) ── */
+@media (max-width: 768px) {
+    #experience {
+        flex-direction: column !important; /* Stack experience panels vertically */
+        align-items: center !important;
+        min-height: auto !important;
+    }
+    .exp-left {
+        flex: none;
+        width: 100% !important;
+        padding: 80px 24px 30px !important; /* Clear side padding */
+        text-align: center;
+        align-items: center;
+    }
+    #experience .section-title {
+        margin-top: 0 !important;       /* Clear offset coordinates */
+        margin-left: 0 !important;      /* Clear left margin */
+        text-align: center;
+        font-size: clamp(32px, 8vw, 44px) !important; /* Centered, clean title */
+    }
+    .exp-decor,
+    .exp-floor-plan {
+        display: none !important;       /* Removed the blueprint floor plans and stair arrows SVGs to declutter */
+    }
+    .exp-right {
+        flex: none;
+        width: 100% !important;
+        padding: 40px 24px 80px !important; /* Stretched padding */
+        gap: 40px !important;
+        background: var(--blue);
+    }
+    .exp-item {
+        width: 100%;
+        text-align: center;             /* Center details text */
+    }
+    .exp-header {
+        justify-content: center;
+        gap: 12px;
+    }
+    .exp-dot {
+        width: 10px;
+        height: 10px;
+    }
+    .exp-date {
+        font-size: 14px;
+    }
+    .exp-role {
+        font-size: 24px;                /* Clear bold text size */
+    }
+    .exp-company {
+        font-size: 14px;
+        margin-top: 8px;
+    }
+    #projects-intro {
+        padding-top: 80px !important;
+        padding-left: 24px !important;
+        padding-right: 24px !important;
+        padding-bottom: 0 !important;   /* Combined: Remove bottom padding */
+        margin-bottom: 0 !important;
+        flex-direction: column !important; /* Stack vertically */
+        gap: 20px !important;           /* Squeezed gap */
+        min-height: auto !important;
+    }
+    .proj-intro-blue-box {
+        display: none !important;       /* Removed the top right blue bar */
+    }
+    .proj-intro-right {
+        align-items: center !important;
+        text-align: center;
+        width: 100%;
+    }
+    .proj-intro-text-wrap {
+        align-items: center !important;
+        text-align: center;
+        max-width: 100%;
+    }
+    #projects-intro .section-title {
+        text-align: center !important;
+        font-size: clamp(32px, 8vw, 44px) !important; /* Resize title */
+        margin-bottom: 12px;
+        white-space: nowrap !important; /* Force title on a single line */
+    }
+    #projects-intro .section-title br {
+        display: none !important;       /* Hide line breaks in title */
+    }
+    .proj-intro-divider {
+        margin: 12px auto !important;   /* Centered divider line */
+        width: 80px !important;         /* Compact visual divider */
+        height: 3px;
+    }
+    .my-project-svg-wrap {
+        display: none !important;       /* Remove SVG from my project section completely as requested */
+    }
+    .project-section {
+        padding: 60px 24px !important;  /* Squeeze padding */
+        flex-direction: column !important; /* Stack vertically */
+        gap: 30px !important;
+    }
+    .project-title {
+        font-size: clamp(24px, 6vw, 36px);
+        margin-bottom: 12px;
+        text-align: center;
+    }
+    .project-desc {
+        font-size: 13px;
+        line-height: 1.6;
+        margin-top: 10px;
+        text-align: center;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+
+
+/* ==========================================================================
+   SECTION 7: PROJECT CATEGORIES (GRID ON HOMEPAGE)
+   ========================================================================== */
+
+/* Main wrapper for categories list section */
+#project-categories {
+    padding: 100px 80px;                /* Container paddings */
+    background-color: var(--cream);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: auto;
+    position: relative;
+    border-top: 1px solid rgba(0, 0, 0, 0.05); /* Clean border partition line */
+}
+
+/* Symmetrical three-column categories grid */
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* 3 columns layout */
+    gap: 40px;                          /* Spacing between cards */
+    width: 100%;
+    max-width: 1360px;
+    margin-top: 60px;
+}
+
+/* Single category block card */
+.category-card {
+    position: relative;
+    aspect-ratio: 3 / 4;                /* Standard portrait card shape aspect ratio */
+    border-radius: 0px;                 /* Enforce clean square corners */
+    overflow: hidden;                   /* Crop overlay animations and scaling images */
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.03); /* Soft subtle drop shadow */
+    cursor: pointer;
+    text-decoration: none;              /* Clear links underline decoration */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;          /* Align titles bottom */
+}
+
+/* Transition values for scrolling scroll reveal entry animations */
+.category-card.reveal,
+.category-card.reveal-fade-up {
+    transition: transform 2.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 2.2s ease, box-shadow 0.6s ease; /* Premium slow entry transition */
+}
+
+/* Snappy hover responsive overrides transitions when reveal is complete */
+.category-card.reveal.active:hover,
+.category-card.reveal-fade-up.active:hover {
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.6s ease;
+}
+
+/* Shift card upwards and color overlay blue when hovered */
+.category-card:hover {
+    transform: translateY(-12px);       /* Shift card 12px up */
+    box-shadow: 0 30px 60px rgba(24, 0, 173, 0.15); /* Expand shadow with brand blue glow effect */
+}
+
+/* Background image cover container wrapper */
+.category-image-wrap {
+    position: absolute;
+    inset: 0;                           /* Fill card full size */
+    z-index: 1;                         /* Layer above card base but below overlays */
+    overflow: hidden;
+}
+
+/* Category cover photo image element */
+.category-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); /* Premium image scale transition */
+}
+
+/* Scale up photo size when card is hovered */
+.category-card:hover .category-image {
+    transform: scale(1.06);              /* Statically enlarge photo scale */
+}
+
+/* Gradient dark screen overlay masking cover photo */
+.category-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.25) 50%, rgba(0, 0, 0, 0) 100%); /* Statically dark bottom gradient */
+    z-index: 2;
+    transition: background 0.6s ease;
+}
+
+/* Shift overlay gradient colors to brand blue on hover */
+.category-card:hover .category-overlay {
+    background: linear-gradient(to top, rgba(24, 0, 173, 0.6) 0%, rgba(0, 0, 0, 0.4) 60%, rgba(0, 0, 0, 0.1) 100%); /* Premium brand blue color wash gradient overlay */
+}
+
+/* Contents layout box inside cards */
+.category-content {
+    position: relative;
+    z-index: 3;                         /* Layer above image and overlay panels */
+    padding: 40px;                      /* Visual margins */
+    color: var(--white);                /* Color text white */
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Title text */
+.category-title {
+    font-family: 'Agrandir', 'DM Sans', sans-serif;
+    font-size: 30px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    line-height: 1.1;
+}
+
+/* Projects counter value */
+.category-count {
+    font-family: 'Aldrich', sans-serif;
+    font-size: 13px;
+    opacity: 0.7;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+/* Category interactive arrow links indicator */
+.category-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Aldrich', sans-serif;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-top: 8px;
+    opacity: 0;                         /* Start hidden */
+    transform: translateY(10px);        /* Start translated downwards */
+    transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Reveal buttons and slide upward when card is hovered */
+.category-card:hover .category-btn {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* --- CATEGORY PAGES HERO / HEADER (SUBPAGES) --- */
+
+/* Hero container styling for project category lists pages */
+.category-hero {
+    min-height: 45vh;                   /* Medium layout height scale */
+    background-color: var(--cream);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 140px 80px 60px;           /* Top padding clears navigation header */
+    box-sizing: border-box;
+    position: relative;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+/* Hero inner details wrapper */
+.category-hero-inner {
+    max-width: 1360px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;     /* Separate title and descriptions to edges */
+    align-items: flex-end;              /* Bottom-align texts */
+}
+
+/* Category subpage title display */
+.category-hero-title {
+    font-family: 'Agrandir', 'DM Sans', sans-serif;
+    font-size: clamp(44px, 7vw, 100px);
+    font-weight: 500;                   /* Thick bold title */
+    line-height: 0.88;
+    letter-spacing: -0.02em;
+    color: var(--dark);
+    text-transform: uppercase;
+}
+
+/* Description columns box */
+.category-hero-meta {
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+/* Paragraph copy text in hero */
+.category-hero-desc {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--mid);
+}
+
+/* solid separator line inside subpage hero */
+.category-hero-line {
+    width: 100%;
+    height: 2px;
+    background: var(--dark);
+    margin-bottom: 8px;
+}
+
+/* Sticky visual floating back button link for subpages navigation */
+.page-back-link {
+    position: fixed;                    /* Bind link to screen coordinates */
+    top: 90px;                          /* Clear nav bar top limits */
+    left: 15px;
+    z-index: 90;                        /* Layer above lists but below navigation */
+    background: var(--blue);            /* Solid blue background button */
+    width: 44px;                        /* Equal width/height square shapes */
+    height: 44px;
+    border: 1px solid var(--blue);
+    border-radius: 0px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--white);                /* Color icon symbol white */
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Inverse button colors on hover */
+.page-back-link:hover {
+    color: var(--blue);                 /* Color icon blue */
+    background: var(--white);           /* Color background white */
+    border-color: var(--blue);
+}
+
+/* Vector icon inside back links */
+.page-back-link svg {
+    transition: transform 0.3s;
+}
+
+/* Move icon arrow left when back button is hovered */
+.page-back-link:hover svg {
+    transform: translateX(-4px);        /* Shift arrow leftward */
+}
+
+/* --- Page Transition Fades (JS Enabled) --- */
+.js-enabled #main-content {
+    opacity: 0;
+    transition: opacity 0.4s ease-in-out;
+}
+.js-enabled #main-content.fade-in {
+    opacity: 1;
+}
+
+/* ── Project Categories Responsive Overrides (Tablets) ── */
+@media (max-width: 1024px) {
+    #project-categories {
+        padding: 80px 40px;             /* Scale down paddings */
+    }
+    .category-grid {
+        gap: 20px;                      /* Reduce gap offsets between cards */
+    }
+    .category-content {
+        padding: 30px;                  /* Scale down paddings inside cards */
+    }
+    .category-title {
+        font-size: 24px;                /* Scale down text size */
+    }
+    .category-hero {
+        padding: 120px 40px 40px;       /* Scale down hero paddings */
+    }
+    .category-hero-title {
+        font-size: clamp(32px, 6vw, 70px); /* Scale down hero titles */
+    }
+    .category-hero-meta {
+        max-width: 380px;               /* Squeeze description column width */
+    }
+    .page-back-link {
+        top: 80px;                      /* Adjust floating back button position */
+    }
+}
+
+/* ── Project Categories Responsive Overrides (Mobiles) ── */
+@media (max-width: 768px) {
+    #project-categories {
+        padding-top: 0 !important;      /* Combined: Remove top padding */
+        padding-left: 24px !important;
+        padding-right: 24px !important;
+        padding-bottom: 60px !important;
+        border-top: none !important;    /* Combined: Remove top separator border line */
+        margin-top: 0 !important;
+    }
+    .category-grid {
+        grid-template-columns: 1fr;     /* Single column layout grid is okay */
+        gap: 30px;                      /* Reduce row gaps */
+        margin-top: 40px;
+    }
+    .category-card {
+        aspect-ratio: 3.5 / 4;          /* Slightly wider landscape cards look */
+    }
+    .category-content {
+        padding: 24px;
+    }
+    .category-title {
+        font-size: 22px;
+    }
+    .category-hero {
+        padding: 100px 24px 30px;       /* Compact margins */
+    }
+    .category-hero-inner {
+        flex-direction: row !important; /* Retain PC design layout: title left, descriptions right */
+        justify-content: space-between !important;
+        align-items: flex-end !important;
+        gap: 24px !important;
+    }
+    .category-hero-meta {
+        width: auto;
+        max-width: 220px !important;    /* Squeeze bounds width */
+    }
+    .category-hero-desc {
+        font-size: 11px;
+        line-height: 1.5;
+    }
+    .category-hero-title {
+        font-size: clamp(24px, 8vw, 44px);
+    }
+    .page-back-link {
+        position: fixed;
+        top: 70px;                      /* Shift up close to nav boundary */
+        left: 15px;
+        width: 36px;                    /* Scale down button size */
+        height: 36px;
+        padding: 0;
+        justify-content: center;
+    }
+}
+
+
+/* ==========================================================================
+   SECTION 8: CONTACT (CONTACT FORMS / BLUEPRINTS)
+   ========================================================================== */
+
+/* Main contact layout alignment */
+#contact {
+    padding: 80px 80px 180px;           /* Large bottom padding clears floating footer */
+    flex-direction: row;                /* Side by side columns layout */
+    gap: 80px;                          /* Large gap spacing between cards and blueprint */
+    align-items: center;                /* Center items vertically */
+    min-height: 100vh;
+}
+
+/* Left content column inside contact */
+#contact .contact-left {
+    flex: 1;                            /* Take up remaining width */
+}
+
+/* Large contact section heading */
+.contact-title {
+    font-family: 'Agrandir', 'DM Sans', sans-serif;
+    font-weight: 500;                   /* Uniform title weight style */
+    letter-spacing: -0.02em;
+    color: var(--dark);
+    line-height: 1;
+    font-size: clamp(68px, 10vw, 128px); /* Scale heading size dynamically */
+}
+
+/* Thin horizontal rule divider */
+.contact-divider {
+    width: 85%;                         /* Decorative line width scale */
+    height: 2px;
+    background: var(--dark);
+    margin: 22px 0 44px;                /* Large gap margins */
+}
+
+/* Visual blue detail card */
+.contact-card {
+    background: var(--blue);            /* Solid brand blue background */
+    padding: 42px 46px 42px 126px;      /* Large left padding clears negative margin indentation */
+    margin-left: -80px;                 /* Pull card leftward out of section boundary grid */
+    display: flex;
+    flex-direction: column;             /* Stack row values vertically */
+    gap: 24px;                          /* Spacing between details rows */
+    max-width: 800px;
+    position: relative;
+    z-index: 10;                        /* Layer card above background items */
+}
+
+/* Single info detail row layouts */
+.contact-row {
+    display: flex;
+    align-items: center;                /* Center icons and text vertically */
+    gap: 18px;                          /* Spacing between icon and details links */
+}
+
+/* Small square icon backdrop box */
+.contact-dot {
+    width: 28px;                        /* Fixed visual sizing box */
+    height: 28px;
+    background: #000000;                /* Solid black backdrop color */
+    flex-shrink: 0;                     /* Prevent squeezing shapes */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Link value texts inside contact card */
+.contact-val {
+    color: var(--white);                /* Color text white */
+    font-size: 20px;
+    font-family: 'DM Sans', sans-serif;
+    text-decoration: none;              /* Clear links underline line decorator */
+    cursor: pointer;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2); /* Soft thin bottom border line */
+    transition: color 0.3s ease, border-bottom-color 0.3s ease, padding-left 0.3s ease; /* Premium slide-shift transition */
+}
+
+/* Link hover animation: slide text rightward and expand white border line */
+.contact-val:not(.plain):hover {
+    color: var(--white);
+    border-bottom-color: var(--white); /* Brighten border line */
+    padding-left: 6px;                  /* Slide text 6px right */
+}
+
+/* Non-interactive text label value modifier */
+.contact-val.plain {
+    border-bottom: none;                /* Clear border line decorator */
+    cursor: default;                    /* Reset cursor style */
+}
+
+/* Decorative dot grid decorator container inside contact */
+.contact-decor {
+    position: absolute;
+    top: 50px;                          /* Pin top margin offset */
+    right: 50px;                        /* Pin right margin offset */
+}
+
+/* Blueprint illustration SVG vector wrapper inside contact */
+.contact-svg-wrap {
+    width: 600px;                       /* Fixed width bounds */
+    height: 850px;                      /* Fixed height bounds */
+    margin-bottom: -330px;              /* Pull up following sections */
+    flex-shrink: 0;
+    position: relative;
+}
+
+/* Blueprints scale transforms configurations */
+.contact-svg-wrap svg {
+    width: 100%;
+    height: 100%;
+    transform: scale(2) translate(calc(-30% + 10px), -13%); /* Scale vectors blueprint larger */
+    transform-origin: center center;
+}
+
+/* --- Contact Scroll Entrance Keyframes --- */
+
+/* Left column details entry slide */
+.reveal-fade-left {
+    opacity: 0;
+    transform: translateX(-40px);       /* Slide from left */
+    transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.2s ease;
+}
+.reveal-fade-left.active {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* Right blueprint details entry slide */
+.reveal-fade-right {
+    opacity: 0;
+    transform: translateX(40px);        /* Slide from right */
+    transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.2s ease;
+}
+.reveal-fade-right.active {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* ── Contact Responsive Overrides (Tablets) ── */
+@media (max-width: 1024px) {
+    #contact {
+        padding: 60px 40px 120px;       /* Scale down paddings */
+        gap: 40px;
+    }
+    .contact-title {
+        font-size: clamp(48px, 8vw, 90px); /* Scale down title heading size */
+    }
+    .contact-divider {
+        margin: 18px 0 30px;            /* Reduce margins */
+    }
+    .contact-card {
+        padding: 30px 30px 30px 60px;   /* Squeeze paddings */
+        margin-left: 0;                 /* Reset negative left offset margin */
+        max-width: none;                /* Clear width limit */
+    }
+    .contact-val {
+        font-size: 18px;                /* Scale down text size */
+    }
+    .contact-svg-wrap {
+        width: 400px;                   /* Squeeze blueprint illustration size */
+        height: 560px;
+        margin-bottom: -150px;
+    }
+    .contact-decor {
+        right: 20px;
+        top: 30px;
+    }
+}
+
+/* ── Contact Responsive Overrides (Mobiles) ── */
+@media (max-width: 768px) {
+    #contact {
+        padding: 80px 24px !important;  /* Viewport paddings */
+        flex-direction: column !important; /* Stack title and contact card vertically */
+        gap: 40px !important;
+        align-items: center !important;
+        min-height: auto !important;
+    }
+    #contact .contact-left {
+        width: 100%;
+        text-align: center;
+    }
+    .contact-title {
+        font-size: clamp(32px, 8vw, 44px) !important; /* Centered title sizing */
+        text-align: center;
+    }
+    .contact-divider {
+        margin: 16px auto !important;   /* Centered divider bar */
+        width: 80px !important;
+        height: 3px;
+    }
+    .contact-card {
+        margin-left: 0;                 /* Reset offset margins */
+        padding: 30px 24px;             /* Compact mobile paddings */
+        max-width: 100%;
+        border-radius: 8px;             /* Soft rounded frame corners */
+    }
+    .contact-row {
+        gap: 14px;
+    }
+    .contact-dot {
+        width: 22px !important;
+        height: 22px !important;
+    }
+    .copyright-line,
+    .contact-val {
+        font-size: 14px !important;
+    }
+    .contact-decor,
+    .contact-svg-wrap {
+        display: none !important;       /* Hide dots and blueprint SVG to clean up mobile screen layout */
+    }
+}
+
+
+/* ==========================================================================
+   SECTION 9: THANK YOU & FOOTERS
+   ========================================================================== */
+
+/* Main thank you page container layout */
+#thankyou {
+    padding: 0;
+    flex-direction: row;                /* Side by side display panels */
+    align-items: stretch;               /* Stretch panels to match height */
+    padding-top: 0;
+    margin-bottom: 20px;
+    min-height: 100vh;
+}
+
+/* Left visual blue panel */
+.ty-blue-panel {
+    width: 580px;                       /* Fixed visual panel width block */
+    flex-shrink: 0;
+    background: var(--blue);            /* Solid brand blue */
+    position: relative;
+    overflow: visible;                  /* Allow visual overflow elements */
+}
+
+/* Dark contrast stripe boundary on blue panel */
+.ty-blue-panel .dark-stripe {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);        /* Offset center align */
+    right: -20px;                       /* Overlap past border boundary */
+    width: 40px;                        /* Fixed stripe width */
+    height: 320px;                      /* Visual stripe height */
+    background-color: var(--dark);      /* Color stripe dark grey */
+    z-index: 10;                        /* Layer stripe above blue panel */
+    display: block;
+}
+
+/* Blueprint illustration SVG vector wrapper inside thank you */
+.ty-svg-inner {
+    position: absolute;
+    inset: 0;                           /* Fill blue panel bounds */
+    z-index: 2;
+    padding: 40px 40px 40px 0;          /* Layout margin padding */
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    box-sizing: border-box;
+}
+
+/* Blueprint vector layout offset inside panel */
+.ty-svg-inner svg {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    transform: translateX(-10px);       /* Shift leftward */
+}
+
+/* Force white fill color on all paths inside panel SVG */
+.ty-svg-inner svg path {
+    fill: #ffffff !important;           /* Enforce white fill */
+}
+
+/* Right content panel container inside thank you */
+.ty-right {
+    flex: 1;                            /* Take up remaining width */
+    padding: 80px 80px 80px 100px;      /* Large paddings separation */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;            /* Center text details vertically */
+    position: relative;
+    background: var(--cream);           /* Load warm body cream background */
+}
+
+/* Large thank you heading title */
+.ty-title {
+    font-family: 'Agrandir', 'DM Sans', sans-serif;
+    font-weight: 500;                   /* Symmetrical thickness titles */
+    letter-spacing: -0.02em;
+    line-height: 0.88;
+    color: var(--dark);
+    margin-top: -60px;                  /* Pull text up */
+    text-transform: uppercase;
+    font-size: clamp(60px, 12vw, 130px); /* Scale dynamically */
+}
+
+/* Name row wrapper layout below title */
+.ty-name-row {
+    display: flex;
+    align-items: center;                /* Center line and name vertically */
+    gap: 22px;
+    margin-top: 30px;
+    margin-left: 0px;
+}
+
+/* Horizontal dark separator line inside name row */
+.ty-name-line {
+    width: 310px;                       /* Fixed decorative line width */
+    height: 2px;
+    background: var(--dark);
+    flex-shrink: 0;                     /* Prevent compression */
+}
+
+/* Author signature name styling */
+.ty-name {
+    font-size: 20px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--mid);
+}
+
+/* Left decorator dot grid container */
+.ty-decor-left {
+    position: absolute;
+    bottom: 50px;                       /* Offset bottom coordinates */
+    left: 350px;                        /* Offset left coordinates */
+}
+
+/* Right decorator split line blueprint container */
+.ty-decor-right {
+    position: absolute;
+    bottom: 38px;
+    right: 0px;
+}
+
+/* Outbound links wrapper inside thank you page */
+.ty-footer {
+    margin-top: 60px;                   /* Gap below signature details row */
+    display: flex;
+    flex-direction: column;
+    gap: 20px;                          /* Space between links row and copyright block */
+    align-items: flex-start;
+}
+
+/* Outbound social list layout */
+.ty-footer-links {
+    display: flex;
+    gap: 28px;                          /* Symmetrical gap separation */
+    flex-wrap: wrap;                    /* Wrap links on small viewports */
+}
+
+/* Link tags inside social list */
+.ty-footer-links a {
+    color: var(--blue);                 /* Color brand signature blue */
+    text-decoration: none;              /* Clear links underline line decorator */
+    font-family: 'Agrandir', 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    position: relative;
+    opacity: 0.85;                      /* Subtly transparent */
+    transition: opacity 0.3s ease;
+}
+
+/* Underline decoration slide expand effect on hover */
+.ty-footer-links a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -4px;                       /* Place 4px below text line */
+    width: 0;
+    height: 1.5px;
+    background: var(--blue);
+    transition: width 0.3s ease;
+}
+.ty-footer-links a:hover {
+    opacity: 1;                         /* Solid state when hovered */
+}
+.ty-footer-links a:hover::after {
+    width: 100%;                        /* Expand underline to full size */
+}
+
+/* Visual footer copyright block text styling */
+.ty-footer-copyright {
+    font-size: 14px;
+    color: rgba(24, 0, 173, 0.6);       /* Brand blue with light opacity */
+    font-family: 'DM Sans', sans-serif;
+    margin-top: 10px;
+    letter-spacing: 0.02em;
+}
+
+/* Link text inside copyright block */
+.ty-footer-copyright a {
+    color: var(--blue);
+    text-decoration: none;
+    font-weight: 600;
+    border-bottom: 1.5px solid rgba(24, 0, 173, 0.3); /* Soft underline border line */
+    transition: border-color 0.3s ease;
+}
+.ty-footer-copyright a:hover {
+    border-color: var(--blue);          /* Solid border color line when hovered */
+}
+
+/* Newly mapped thank you page utility classes */
+.style-u-649ffee6 { padding: 0; flex-direction: row; align-items: stretch; padding-top: 0; }
+.style-position-absolute-bottom-50px-left-350px { position: absolute; bottom: 50px; left: 350px; }
+.style-position-absolute-bottom-38px-right-0px { position: absolute; bottom: 38px; right: 0px; }
+
+/* --- FOOTER BOTTOM (2-LINE FULL WIDTH DESIGN) --- */
+
+/* Main horizontal wrapper at bottom of pages */
+.footer-bottom {
+    background: transparent;            /* Clear background color */
+    padding: 50px 24px;                 /* Symmetrical layout padding */
+    margin-top: 20px;
+    border-top: 1px solid rgba(0, 0, 0, 0.08); /* Clean horizontal divider line */
+    display: flex;
+    justify-content: center;            /* Center items horizontally */
+    align-items: center;
+    text-align: center;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Content block layout inside bottom footer */
+.footer-bottom-content {
+    display: flex;
+    flex-direction: column;             /* Stack credit lines vertically */
+    align-items: center;
+    justify-content: center;
+    gap: 8px;                           /* Vertical spacing gap */
+    width: 100%;
+}
+
+/* Copyright line typography settings */
+.copyright-line {
+    font-size: 13px;
+    color: #666666;
+    font-family: 'DM Sans', sans-serif;
+    margin: 0;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    font-weight: 500;
+}
+
+/* Designer credit line typography settings */
+.dev-line {
+    font-size: 13px;
+    color: #888888;
+    font-family: 'DM Sans', sans-serif;
+    margin: 0;
+    letter-spacing: 0.5px;
+}
+
+/* Credit developer page link styling */
+.dev-line a {
+    color: var(--blue);
+    text-decoration: none;
+    font-weight: 500;
+    border-bottom: 1.5px solid rgba(24, 0, 173, 0.15); /* Soft border line decoration */
+    transition: all 0.3s ease;
+    padding-bottom: 1px;
+}
+
+/* Darken border line when credit link is hovered */
+.dev-line a:hover {
+    color: #222222;
+    border-bottom-color: #222222;       /* Color border line dark grey */
+}
+
+/* ── Thank You Responsive Overrides (Tablets) ── */
+@media (max-width: 1024px) {
+    #thankyou {
+        padding: 0;                     /* Keep zero container padding */
+    }
+    .ty-blue-panel {
+        width: 320px;                   /* Shrink left blue panel width */
+    }
+    .ty-right {
+        padding: 60px 40px 60px 60px;   /* Squeeze right content panel paddings */
+    }
+    .ty-title {
+        font-size: clamp(44px, 9vw, 90px); /* Scale down title heading size */
+        margin-top: 0px;                /* Reset top offset */
+    }
+    .ty-name-line {
+        width: 180px;                   /* Shorten signature line */
+    }
+    .ty-decor-left {
+        left: 200px;                    /* Shift dot decorator inward */
+    }
+    .ty-footer {
+        margin-top: 40px;               /* Squeeze gap margin */
+    }
+    .ty-footer-links {
+        gap: 20px;                      /* Reduce list gaps */
+    }
+    .footer-bottom {
+        padding: 40px 24px;             /* Scale down footer paddings */
+    }
+}
+
+/* ── Thank You Responsive Overrides (Mobiles) ── */
+@media (max-width: 768px) {
+    #thankyou {
+        flex-direction: column !important; /* Stack vertically */
+        padding: 80px 24px !important;  /* Mobile view spacing */
+        gap: 30px !important;
+        min-height: auto !important;    /* Clean height boundary */
+    }
+    .ty-blue-panel {
+        display: none !important;       /* Removed the left blue panel to focus on centered texts */
+    }
+    .ty-right {
+        padding: 0 !important;          /* Reset padding */
+        text-align: center;
+        align-items: center;
+        width: 100%;
+    }
+    .ty-title {
+        font-size: clamp(38px, 9vw, 56px) !important; /* Center thank you title */
+        margin-top: 0 !important;
+        text-align: center;
+        white-space: nowrap !important; /* Force thank you title on a single line */
+    }
+    .ty-title br {
+        display: none !important;       /* Hide line break */
+    }
+    .ty-name-row {
+        width: 100%;
+        justify-content: center;        /* Centered name signature row */
+        margin-top: 16px !important;
+        gap: 12px !important;
+        display: flex !important;       /* Force display flex to override transitions opacity layout errors */
+    }
+    .ty-name-line {
+        width: 80px !important;         /* Restored underline as requested */
+        height: 2px !important;         /* Thickness */
+        background: var(--dark) !important; /* Force visible solid background color */
+        display: block !important;
+    }
+    .ty-name {
+        font-size: 14px !important;     /* Restored signature name */
+        color: var(--mid) !important;
+        display: block !important;
+    }
+    .ty-decor-left,
+    .ty-decor-right {
+        display: none !important;       /* Hide dots and stair arrow decorators */
+    }
+    .ty-footer {
+        margin-top: 30px;
+        width: 100%;
+        align-items: center;            /* Center social buttons and copyrights */
+        gap: 8px;
+    }
+    .ty-footer-links {
+        justify-content: center;
+        gap: 16px;
+    }
+    .ty-footer-links a {
+        font-size: 12px;
+    }
+    .ty-footer-copyright {
+        font-size: 11px;
+        margin-top: 12px;
+    }
+}
+
+
+/* ==========================================================================
+   SECTION 10: COMMON COMPONENTS (LIGHTBOX PHOTO VIEWER)
+   ========================================================================== */
+
+/* Fullscreen lightbox backdrop overlay wrapper */
+.lightbox-overlay {
+    position: fixed;                    /* Bind overlay to screen coordinates */
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);     /* Translucent dark backdrop color overlay */
+    backdrop-filter: blur(15px);        /* Apply premium backdrop blur effect */
+    -webkit-backdrop-filter: blur(15px); /* Safari support */
+    z-index: 9999;                      /* Layer overlay above navigation and loader */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;                         /* Start transparent */
+    transition: opacity 0.35s ease;     /* Transition backdrop opacity smoothly */
+    cursor: zoom-out;                   /* Set magnifying glass zoom out cursor style */
+}
+
+/* Active visible state of lightbox */
+.lightbox-overlay.active {
+    opacity: 1;                         /* Fade in backdrop overlay */
+}
+
+/* Image containment boundaries box wrapper */
+.lightbox-container {
+    position: relative;
+    max-width: 90vw;                    /* Restrict width to 90% of screen */
+    max-height: 90vh;                   /* Restrict height to 90% of screen */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: default;                    /* Reset zoom cursor properties on image */
+    transform: scale(0.95);             /* Start slightly shrunk */
+    transition: transform 0.35s cubic-bezier(0.19, 1, 0.22, 1); /* Premium scale expansion transition */
+}
+
+/* Expand image wrapper size when lightbox activates */
+.lightbox-overlay.active .lightbox-container {
+    transform: scale(1);                /* Expand to full scale dimensions */
+}
+
+/* Main portrait or landscape photo image inside lightbox viewer */
+.lightbox-image {
+    max-width: 90vw;
+    max-height: 90vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;                /* Fit full photo size inside window constraints */
+    border-radius: 4px;                 /* Soft slightly rounded corners */
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3); /* Sizable drop shadow */
+    pointer-events: auto !important;    /* Enable mouse events for close-on-click bounding */
+    -webkit-touch-callout: none !important; /* Disable mobile long-press save menu */
+    -webkit-user-select: none !important;
+    user-select: none !important;
+}
+
+/* Floating round close button indicator */
+.lightbox-close-btn {
+    position: absolute;
+    top: -24px;                         /* Float past top border edge boundary */
+    right: -24px;                       /* Float past right border edge boundary */
+    width: 40px;                        /* Equal width/height circle sizes */
+    height: 40px;
+    background: rgba(255, 255, 255, 0.15); /* Translucent white button backdrop */
+    backdrop-filter: blur(5px);         /* Soft blur */
+    border: 1px solid rgba(255, 255, 255, 0.2); /* Soft borders overlay */
+    border-radius: 50%;                 /* Enforce perfect circle shape */
+    color: var(--white);                /* Color icon symbol white */
+    font-size: 24px;
+    line-height: 1;
+    font-weight: 300;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s; /* Hover transitions */
+    user-select: none;
+    z-index: 10001;                     /* Layer button above image vector */
+}
+
+/* Shift close button colors on hover */
+.lightbox-close-btn:hover {
+    background: rgba(255, 255, 255, 0.3); /* Brighten button background */
+    transform: scale(1.05);             /* Scale up button size slightly */
+}
+
+/* ── Lightbox Responsive Overrides (Mobiles) ── */
+@media (max-width: 768px) {
+    .lightbox-close-btn {
+        top: 15px;                      /* Float close button inside viewport bounds on mobile viewports */
+        right: 15px;
+        background: rgba(0, 0, 0, 0.5); /* Use darker contrast background for readability on small screens */
+    }
+}
+
+
+/* ==========================================================================
+   SECTION 11: DETAIL SUBPAGES (RESIDENTIAL, COMMERCIAL, EXTERIOR SLIDES)
+   ========================================================================== */
+
+/* ── Desktop Subpages Styling (PC Only) ── */
+.project-slide {
+    min-height: 100vh;
+    width: 100%;
+    background-color: var(--cream);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 80px 80px;
+    box-sizing: border-box;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.slide-inner {
+    width: 100%;
+    max-width: 1360px;
+    margin: 0 auto;
+    display: flex;
+    gap: 60px;
+    align-items: center;
+    position: relative;
+}
+
+.slide-col-left {
+    flex: 1.1;
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    position: relative;
+}
+
+.slide-col-right {
+    flex: 0.9;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 32px;
+    padding-left: 20px;
+}
+
+/* Image spots */
+.img-spot {
+    background-color: rgba(0, 0, 0, 0.04);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+}
+
+.img-spot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.img-spot:hover img {
+    transform: scale(1.04);
+}
+
+/* Slide Typo */
+.slide-header-large {
+    font-family: 'Agrandir', 'DM Sans', sans-serif;
+    font-size: clamp(40px, 5.5vw, 68px);
+    font-weight: 500;
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    color: var(--dark);
+    text-transform: uppercase;
+}
+
+.slide-title-medium {
+    font-family: 'Agrandir', 'DM Sans', sans-serif;
+    font-size: clamp(26px, 3.5vw, 38px);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+    color: var(--dark);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.slide-desc-text {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--mid);
+    max-width: 480px;
+}
+
+/* Number Badges */
+.slide-number-badge {
+    position: absolute;
+    background: var(--blue);
+    color: var(--white);
+    font-family: 'Aldrich', sans-serif;
+    font-size: 16px;
+    padding: 16px 32px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-transform: uppercase;
+}
+
+.slide-number-badge svg {
+    width: 22px;
+    height: 22px;
+}
+
+/* Arrow square buttons */
+.slide-arrow-btn {
+    width: 64px;
+    height: 64px;
+    background: var(--blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: none;
+    transition: background 0.3s;
+}
+
+.slide-arrow-btn:hover {
+    background: var(--dark);
+}
+
+.slide-arrow-btn svg {
+    width: 28px;
+    height: 28px;
+}
+
+/* Dot Decor */
+.dot-grid-decor {
+    opacity: 0.35;
+}
+
+/* Color Palette Swatches */
+.palette-container {
+    display: flex;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.palette-swatch {
+    width: 48px;
+    height: 48px;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+}
+
+/* Layout modifications */
+.slide-flex-row {
+    width: 100%;
+    display: flex;
+    gap: 60px;
+    align-items: center;
+}
+
+.slide-flex-column {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+}
+
+/* ── Original Subpage Proportions & Grid Layout Helpers (Restored for PC) ── */
+.badge-bottom-left { bottom: 0; left: 0; }
+.badge-bottom-right { bottom: 0; right: 0; }
+.slide-divider { width: 100%; height: 2px; background: var(--dark); margin: 12px 0; }
+.proj-intro-divider { width: 100%; height: 2px; background: var(--dark); margin: 8px 0 24px; }
+.flex-col-gap-20 { display: flex; flex-direction: column; gap: 20px; }
+.flex-col-gap-20-rel { display: flex; flex-direction: column; gap: 20px; position: relative; }
+.flex-col-gap-20-rel-mt24 { display: flex; flex-direction: column; gap: 20px; position: relative; margin-top: 24px; }
+.flex-col-gap-20-mt-auto { display: flex; flex-direction: column; gap: 20px; margin-top: auto; }
+.flex-col-gap-20-align-center { display: flex; flex-direction: column; gap: 20px; align-items: center; }
+.palette-swatch-list-inner { display: flex; flex-direction: column; justify-content: space-between; height: 100%; align-items: center; }
+.mt-60 { margin-top: 60px; }
+.mt-36 { margin-top: 36px; }
+
+/* Flex proportions */
+.flex-1-2 { flex: 1.2; }
+.flex-1-2-rel { flex: 1.2; position: relative; }
+.flex-1-2-rel-pl0 { flex: 1.2; position: relative; padding-left: 0; }
+.flex-0-8 { flex: 0.8; }
+.flex-0-8-rel { flex: 0.8; position: relative; }
+.flex-0-8-rel-pl0 { flex: 0.8; position: relative; padding-left: 0; }
+.flex-1 { flex: 1; }
+.flex-1-rel { flex: 1; position: relative; }
+.flex-1-pl0 { flex: 1; padding-left: 0; }
+.flex-1-7 { flex: 1.7; }
+
+/* Subpage semantic containers */
+.palette-swatch-list-container { flex: 0.3; align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: center; padding-left: 0; }
+.slide-col-left-subpage { flex: 0.9; justify-content: center; gap: 50px; align-self: stretch; display: flex; flex-direction: column; }
+.slide-col-left-subpage-simple { flex: 0.9; justify-content: center; align-self: stretch; display: flex; flex-direction: column; }
+.slide-col-right-subpage-stretch { flex: 1.0; display: flex; flex-direction: column; justify-content: space-between; align-self: stretch; }
+.slide-col-right-subpage-pl0 { flex: 1.1; position: relative; padding-left: 0; }
+.slide-col-left-subpage-stretch-lg { flex: 1.2; align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; gap: 0; }
+.slide-col-stretch-gap-0 { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; gap: 0; }
+.flex-col-justify-between-stretch { justify-content: space-between; align-self: stretch; }
+.flex-col-justify-between-stretch-gap-0 { justify-content: space-between; align-self: stretch; display: flex; flex-direction: column; gap: 0; }
+.flex-col-justify-between-stretch-pl20 { justify-content: space-between; align-self: stretch; display: flex; flex-direction: column; padding-left: 20px; }
+
+/* Subpage palettes containers */
+.palette-container-res-margin { margin-top: 20px; gap: 20px; margin-left: 40px; }
+.palette-container-res-center { margin-top: 20px; gap: 20px; justify-content: center; margin-bottom: 0; }
+.palette-container-res-simple { margin-top: 20px; gap: 20px; }
+.palette-swatch-grid-2x2 { display: grid; grid-template-columns: repeat(2, 80px); gap: 40px; align-self: center; }
+.palette-swatch-grid-2x2-compact { display: grid; grid-template-columns: repeat(2, 80px); gap: 20px; margin-top: 30px; justify-content: center; }
+.palette-swatch-center-lg { display: flex; align-items: center; justify-content: center; width: 80px; height: 80px; }
+
+/* Subpage generic styling legacy references */
+.style-flex-1-0-position-relative-padding-left-0 { flex: 1.0; position: relative; padding-left: 0; }
+.style-u-136a3b16 { flex: 1; justify-content: space-between; display: flex; flex-direction: column; gap: 40px; align-self: stretch; }
+.style-u-19cc9e2d { flex: 0.3; align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.style-u-4eb0c87a { flex: 0.3; display: flex; flex-direction: column; justify-content: center; align-items: center; padding-left: 0; }
+.style-u-5382a3c1 { display: flex; gap: 30px; margin-top: auto; justify-content: center; align-items: center; }
+.style-u-808681b5 { flex: 1.1; display: flex; flex-direction: column; justify-content: space-between; align-self: stretch; padding-left: 20px; }
+.style-u-95f9c1d9 { display: flex; gap: 20px; margin-top: auto; justify-content: center; align-items: center; }
+.style-u-bad6b991 { flex: 0.9; display: flex; flex-direction: column; justify-content: space-between; align-self: stretch; }
+.style-u-e5d486cf { flex: 0.8; display: flex; flex-direction: column; gap: 36px; position: relative; padding-left: 0; }
+.style-u-f3f0802c { flex: 0.8; display: flex; flex-direction: column; gap: 36px; position: relative; }
+
+/* ── Original Subpages Image Spots Dimensions (Restored PC grid) ── */
+.img-spot-1-1-250 { width: 100%; aspect-ratio: 1/1; max-height: 250px; position: relative; }
+.img-spot-1-1-520 { width: 100%; aspect-ratio: 1/1; max-height: 520px; position: relative; }
+.img-spot-16-10-240 { width: 100%; aspect-ratio: 16/10; max-height: 240px; position: relative; }
+.img-spot-16-10-410 { width: 100%; aspect-ratio: 16/10; max-height: 410px; position: relative; }
+.img-spot-16-11-270 { width: 100%; aspect-ratio: 16/11; max-height: 270px; position: relative; }
+.img-spot-3-4-520 { width: 100%; aspect-ratio: 3/4; max-height: 520px; position: relative; }
+.img-spot-4-3-340 { width: 100%; aspect-ratio: 4/3; max-height: 340px; position: relative; }
+.img-spot-4-3-380 { width: 100%; aspect-ratio: 4/3; max-height: 380px; position: relative; }
+.img-spot-4-3-420 { width: 100%; aspect-ratio: 4/3; max-height: 420px; position: relative; }
+.img-spot-4-3-440 { width: 100%; aspect-ratio: 4/3; max-height: 440px; position: relative; }
+.img-spot-4-3-460 { width: 100%; aspect-ratio: 4/3; max-height: 460px; position: relative; }
+.img-spot-4-3-480 { width: 100%; aspect-ratio: 4/3; max-height: 480px; position: relative; }
+.img-spot-4-3-520 { width: 100%; aspect-ratio: 4/3; max-height: 520px; position: relative; }
+.img-spot-4-3-550 { width: 100%; aspect-ratio: 4/3; max-height: 550px; position: relative; }
+.img-spot-4-3-580 { width: 100%; aspect-ratio: 4/3; max-height: 580px; position: relative; }
+
+/* Palette structures and dimensions */
+.palette-container-res { margin-top: 0; gap: 24px; }
+.palette-container-sub { display: flex; gap: 20px; margin-top: auto; margin-bottom: 25px; justify-content: center; align-items: center; }
+.palette-decor-row { display: flex; justify-content: flex-start; gap: 120px; align-items: flex-end; width: 100%; }
+.palette-swatch-list-container { flex: 0.3; align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: center; padding-left: 0; }
+.palette-swatch-list-inner { display: flex; flex-direction: column; justify-content: space-between; height: 100%; align-items: center; }
+.project-grid-two-col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; width: 100%; }
+
+.swatch-circle-56 { border-radius: 50%; width: 56px; height: 56px; }
+.swatch-circle-80 { border-radius: 50%; width: 80px; height: 80px; }
+.swatch-square-56 { width: 56px; height: 56px; }
+.swatch-square-80 { width: 80px; height: 80px; }
+
+/* Swatches color fills background declarations (Fills colors on PC & Mobile) */
+.swatch-bg-1f2027 { background-color: #1F2027; }
+.swatch-bg-21422d { background-color: #21422D; }
+.swatch-bg-25211e { background-color: #25211E; }
+.swatch-bg-28231f { background-color: #28231F; }
+.swatch-bg-282421 { background-color: #282421; }
+.swatch-bg-28271e { background-color: #28271E; }
+.swatch-bg-291d15 { background-color: #291D15; }
+.swatch-bg-3c2a19 { background-color: #3C2A19; }
+.swatch-bg-3f3e3e { background-color: #3F3E3E; }
+.swatch-bg-444444 { background-color: #444444; }
+.swatch-bg-4a5335 { background-color: #4A5335; }
+.swatch-bg-534638 { background-color: #534638; }
+.swatch-bg-544f4c { background-color: #544F4C; }
+.swatch-bg-564c39 { background-color: #564C39; }
+.swatch-bg-5b5351 { background-color: #5B5351; }
+.swatch-bg-655e50 { background-color: #655E50; }
+.swatch-bg-694932 { background-color: #694932; }
+.swatch-bg-6e3f1f { background-color: #6E3F1F; }
+.swatch-bg-6e6057 { background-color: #6E6057; }
+.swatch-bg-6f804f { background-color: #6F804F; }
+.swatch-bg-707a3b { background-color: #707A3B; }
+.swatch-bg-724c2b { background-color: #724C2B; }
+.swatch-bg-755132 { background-color: #755132; }
+.swatch-bg-7c7366 { background-color: #7C7366; }
+.swatch-bg-80754b { background-color: #80754B; }
+.swatch-bg-817d7a { background-color: #817D7A; }
+.swatch-bg-824a29 { background-color: #824A29; }
+.swatch-bg-888586 { background-color: #888586; }
+.swatch-bg-8c5e37 { background-color: #8C5E37; }
+.swatch-bg-8d5a37 { background-color: #8D5A37; }
+.swatch-bg-8f8f4b { background-color: #8F8F4B; }
+.swatch-bg-915c42 { background-color: #915C42; }
+.swatch-bg-93663f { background-color: #93663F; }
+.swatch-bg-986c44 { background-color: #986C44; }
+.swatch-bg-9b9289 { background-color: #9B9289; }
+.swatch-bg-9fa2a6 { background-color: #9FA2A6; }
+.swatch-bg-a0948a { background-color: #A0948A; }
+.swatch-bg-a1a19f { background-color: #A1A19F; }
+.swatch-bg-a4aeb8 { background-color: #A4AEB8; }
+.swatch-bg-a68769 { background-color: #A68769; }
+.swatch-bg-a79f9b { background-color: #A79F9B; }
+.swatch-bg-ae9b86 { background-color: #AE9B86; }
+.swatch-bg-b3a089 { background-color: #B3A089; }
+.swatch-bg-b58c51 { background-color: #B58C51; }
+.swatch-bg-b5aca1 { background-color: #B5ACA1; }
+.swatch-bg-bdb0a0 { background-color: #BDB0A0; }
+.swatch-bg-c0b5a9 { background-color: #C0B5A9; }
+.swatch-bg-c39764 { background-color: #C39764; }
+.swatch-bg-c6c2be { background-color: #C6C2BE; }
+.swatch-bg-c9baa6 { background-color: #C9BAA6; }
+.swatch-bg-cbbeac { background-color: #CBBEAC; }
+.swatch-bg-cccbc5 { background-color: #CCCBC5; }
+.swatch-bg-ceaf8c { background-color: #CEAF8C; }
+.swatch-bg-d0a878 { background-color: #D0A878; }
+.swatch-bg-d1c5b9 { background-color: #D1C5B9; }
+.swatch-bg-d4cdc6 { background-color: #D4CDC6; }
+.swatch-bg-d9d1c9 { background-color: #D9D1C9; }
+.swatch-bg-ddc6a7 { background-color: #DDC6A7; }
+.swatch-bg-e0b586 { background-color: #E0B586; }
+.swatch-bg-e0d9ce { background-color: #E0D9CE; }
+.swatch-bg-e2deda { background-color: #E2DEDA; }
+.swatch-bg-e3dacd { background-color: #E3DACD; }
+.swatch-bg-e6c9b7 { background-color: #E6C9B7; }
+.swatch-bg-e6ded7 { background-color: #E6DED7; }
+.swatch-bg-e9dfd5 { background-color: #E9DFD5; }
+.swatch-bg-e9e6d4 { background-color: #E9E6D4; }
+.swatch-bg-eae5db { background-color: #EAE5DB; }
+.swatch-bg-ecdac7 { background-color: #ECDAC7; }
+.swatch-bg-efe5d8 { background-color: #EFE5D8; }
+.swatch-bg-f0ebe1 { background-color: #F0EBE1; }
+.swatch-bg-f0ece6 { background-color: #F0ECE6; }
+.swatch-bg-f2eae1 { background-color: #F2EAE1; }
+
+/* Responsive Overrides (Desktop Tablet Transition) */
+@media (max-width: 900px) {
+    .project-slide {
+        padding: 80px 24px 60px !important;
+    }
+    .slide-inner {
+        flex-direction: column !important;
+        gap: 40px !important;
+    }
+    .slide-flex-row {
+        flex-direction: column !important;
+        gap: 40px !important;
+    }
+    .slide-col-left, .slide-col-right, .slide-col-center {
+        width: 100% !important;
+        flex: none !important;
+        padding-left: 0 !important;
+    }
+}
+
+
+/* ── Mobile-Only Overrides for Subpages (Phone Only - max-width: 768px) ── */
+@media (max-width: 768px) {
+    /* Hide projects intro section dot grid SVG on mobile as requested */
+    .proj-intro-dot-grid {
+        display: none !important;
+    }
+
+    /* Set project section wrappers to stack sequentially without huge empty paddings */
+    .project-section-subpage {
+        min-height: auto !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+    }
+
+    .project-slide {
+        padding-top: 24px !important;   /* Tight visual room */
+        padding-bottom: 24px !important;
+        padding-left: 24px !important;
+        padding-right: 24px !important;
+        min-height: auto !important;    /* Let slide content define height */
+        background: var(--cream) !important;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important; /* Visual slide divider card layout */
+    }
+    .slide-inner {
+        display: flex !important;
+        flex-direction: column !important; /* Stack direct children vertically */
+        gap: 0px !important;            /* Gaps are handled inside ordered blocks */
+        width: 100% !important;
+    }
+    
+    /* Target all column wrappers and set display contents to flatten flex hierarchy */
+    .slide-col-left,
+    .slide-col-center,
+    .slide-col-right,
+    .flex-1-2,
+    .flex-1-7,
+    .flex-1-rel,
+    .flex-0-8-rel,
+    .flex-1-2-rel,
+    .style-u-f3f0802c,
+    .style-u-136a3b16,
+    .style-u-19cc9e2d,
+    .style-u-4eb0c87a,
+    .style-u-bad6b991,
+    .style-u-e5d486cf,
+    .style-u-649ffee6,
+    .style-flex-1-0-position-relative-padding-left-0 {
+        display: contents !important;   /* Let children directly inherit flex properties from slide-inner */
+    }
+    
+    /* Title large header */
+    .slide-header-large {
+        order: 1 !important;            /* First in flow order */
+        font-family: 'Agrandir', 'DM Sans', sans-serif !important;
+        font-weight: 500 !important;    /* Less bold style */
+        font-size: 24px !important;     /* Squeezed height font */
+        text-align: left !important;
+        margin-bottom: 6px !important;
+        color: var(--dark) !important;
+        letter-spacing: -0.01em !important;
+        display: block !important;
+        width: 100% !important;
+    }
+    
+    /* Subpage titles */
+    .slide-title-medium {
+        order: 2 !important;            /* Second in flow order */
+        font-family: 'Agrandir', 'DM Sans', sans-serif !important;
+        font-weight: 500 !important;    /* Less bold style */
+        font-size: 18px !important;     /* Clean clear sizing */
+        margin-bottom: 8px !important;
+        text-align: left !important;
+        color: var(--blue) !important;
+        text-transform: uppercase !important;
+        display: block !important;
+        width: 100% !important;
+    }
+
+    /* Description paragraph - forced to stay inside the screen boundaries */
+    .slide-desc-text {
+        order: 3 !important;            /* Third in flow order */
+        font-size: 13px !important;     /* Clean copy text font-size */
+        line-height: 1.6 !important;
+        text-align: left !important;
+        color: var(--mid) !important;
+        margin-bottom: 12px !important;
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;     /* Fits mobile screens without going out of bounds */
+        word-wrap: break-word !important; /* Forces breaking long words */
+        word-break: normal !important;
+    }
+    
+    /* Palettes & Swatches aligned horizontally on mobile */
+    .palette-container,
+    .palette-container-res,
+    .palette-container-sub,
+    .style-u-5382a3c1,
+    .style-u-95f9c1d9,
+    .palette-swatch-list-container,
+    .palette-swatch-list,
+    .palette-swatch-list-inner,
+    .style-u-19cc9e2d,
+    .style-u-4eb0c87a {
+        order: 4 !important;            /* Fourth in flow order */
+        display: flex !important;
+        flex-direction: row !important; /* Horizontal swatch bar alignment */
+        flex-wrap: wrap !important;
+        gap: 10px !important;           /* Clean gap spacing */
+        margin-top: 0 !important;
+        margin-bottom: 20px !important;
+        justify-content: flex-start !important;
+        width: 100% !important;
+    }
+    
+    /* Swatches styling (rounds or squares stay circular/centered horizontally) */
+    .palette-swatch,
+    .swatch-circle-80,
+    .swatch-square-80,
+    .swatch-circle-56,
+    .swatch-square-56 {
+        width: 28px !important;         /* Circle size */
+        height: 28px !important;
+        border-radius: 50% !important;  /* Make swatches perfectly circular */
+        border: 2px solid var(--white) !important;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05) !important;
+        margin: 0 !important;
+    }
+    
+    /* Horizontal scrollable carousel wrapper injected via JS */
+    .slide-carousel-wrapper {
+        order: 5 !important;            /* Fifth in flow order (placed at the bottom) */
+        display: flex !important;
+        flex-direction: row !important;
+        overflow-x: auto !important;
+        scroll-snap-type: x mandatory !important;
+        width: 100% !important;
+        gap: 0 !important;
+        border-radius: 8px !important;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.06) !important;
+        scrollbar-width: none !important; /* Hide scrollbars */
+        margin-top: 12px !important;
+    }
+    .slide-carousel-wrapper::-webkit-scrollbar {
+        display: none !important;       /* Hide scrollbars for chrome/safari */
+    }
+
+    /* Carousel image spots */
+    .slide-carousel-wrapper .img-spot {
+        flex: 0 0 100% !important;      /* One image in screen at a time */
+        width: 100% !important;
+        max-height: 240px !important;   /* Correct responsive height bounds */
+        aspect-ratio: 16 / 10 !important;
+        scroll-snap-align: start !important; /* Smooth scroll snaps */
+        border-radius: 8px !important;
+        overflow: hidden !important;
+        margin: 0 !important;
+        background: rgba(0, 0, 0, 0.02) !important;
+    }
+
+    /* Shows the full image container without cropping so you can make out the image */
+    .slide-carousel-wrapper .img-spot img {
+        object-fit: contain !important; /* Keep the full image visible, do not crop! */
+        width: 100% !important;
+        height: 100% !important;
+    }
+
+    /* Remove all slide numbers badges completely */
+    .slide-number-badge {
+        display: none !important;
+    }
+    
+    /* Control Arrow Buttons (optional/fallback UI settings) */
+    .slide-arrow-btn {
+        width: 44px !important;
+        height: 44px !important;
+        border-radius: 50% !important;
+    }
+    .slide-arrow-btn svg {
+        width: 18px !important;
+        height: 18px !important;
+    }
+    
+    /* Hide dot grids on subpages to clear space */
+    .dot-grid-decor {
+        display: none !important;
+    }
+}
+
+/* ── Global Titles Consistency & Reveal States for Mobile ── */
+@media (max-width: 768px) {
+    /* Set all titles weight to less bold Agrandir weight on mobile */
+    .section-title,
+    .cover-title,
+    .project-title,
+    .ty-title,
+    .category-hero-title {
+        font-family: 'Agrandir', 'DM Sans', sans-serif !important;
+        font-weight: 500 !important;    /* Less bold weight as requested */
+        text-transform: uppercase !important;
+    }
+    
+    /* Center signature row on mobile and force flex reveal */
+    .ty-name-row {
+        opacity: 1 !important;
+        transform: none !important;
+        clip-path: none !important;
+        transition: none !important;
+    }
+}
